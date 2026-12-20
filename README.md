@@ -55,10 +55,12 @@ On fee days, students crowd the fee counter and wait in a physical line without 
 | AI | Cloudflare Workers AI (FAQ assistant) |
 
 ### Libraries, APIs and tools used
-`<list every library, framework and API here, for example the web-push library, the Supabase JS client, and any router used>`
+- Cloudflare Workers, D1, Cron Triggers, and Wrangler
+- Supabase Auth JWT/JWKS verification
+- Web APIs: Fetch, Web Crypto, and SQLite/D1 prepared statements
 
 ### AI coding tools used
-`<list any AI coding tools used, as required by the event rules>`
+OpenCode was used during development.
 
 ## How it works
 
@@ -84,16 +86,44 @@ Cron Trigger: checks for expired offers and moves to the next person
 
 ## Project structure
 
-`<fill in after the repo is created>`
+```text
+worker/
+  src/              Worker API, authentication, and queue routes
+  migrations/       D1 database migrations
+  wrangler.toml     Worker, D1, and Cron configuration
+```
 
 ## Setup
 
+```bash
+cd worker
+npm install
+npx wrangler d1 migrations apply fee-queue-db-dev --local
+npx wrangler dev --local
 ```
-<fill in: how to run the frontend and the Worker locally, how to create the D1 database and tables, and how to set secrets>
+
+For Cloudflare Git deployment, use `worker` as the working directory if the
+dashboard provides that option. Otherwise use:
+
+```bash
+cd worker && npx wrangler deploy
+cd worker && npx wrangler dev
+```
+
+Create a production D1 database, put its ID in `worker/wrangler.toml` under
+`env.production`, and apply the production migrations before deploying:
+
+```bash
+cd worker
+npx wrangler d1 migrations apply fee-queue-db-prod --env production --remote
+npx wrangler deploy --env production
 ```
 
 Required secrets and environment variables (names only; never commit values):
-`<fill in, for example the Supabase keys and VAPID keys>`
+`SUPABASE_URL`, `SUPABASE_JWT_AUD`, `CORS_ORIGIN`, `VAPID_PUBLIC_KEY`,
+`VAPID_PRIVATE_KEY`, and `VAPID_SUBJECT` are configured as Worker secrets or
+environment variables. Never commit their values. `AUTH_DEV_BYPASS` is for
+local testing only and must not be enabled in production.
 
 ## Demo flow
 

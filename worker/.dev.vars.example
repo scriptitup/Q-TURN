@@ -1,0 +1,18 @@
+# Copy to .dev.vars for local development (do not commit .dev.vars).
+# Supabase (values not committed)
+SUPABASE_URL=
+SUPABASE_ANON_KEY=
+SUPABASE_JWT_SECRET=
+
+# Web Push (VAPID) - generate with: npx web-push generate-vapid-keys
+VAPID_PUBLIC_KEY=
+VAPID_PRIVATE_KEY=
+VAPID_SUBJECT=mailto:admin@example.com
+
+# Admin bootstrap (optional, for demo)
+ADMIN_EMAIL_ALLOWLIST=
+
+# LOCAL TESTING ONLY (never set in production)
+# AUTH_DEV_BYPASS=true
+# AUTH_DEV_USER_ID=00000000-0000-0000-0000-000000000001
+# AUTH_DEV_EMAIL=student1@example.com
