@@ -22,6 +22,7 @@ import {
   declineOffer,
   expireDueOffers,
   listQueueEntries,
+  listPublicQueueEntries,
   demoResetQueue,
 } from "./routes.js";
 
@@ -130,6 +131,9 @@ export default {
         }
         if (!res && (m = match(pathname, "/queues/:queueId/entries")) && method === "GET") {
           res = await listQueueEntries(request, env, m.queueId);
+        }
+        if (!res && (m = match(pathname, "/queues/:queueId/public-entries")) && method === "GET") {
+          res = await listPublicQueueEntries(request, env, m.queueId);
         }
         if (!res && (m = match(pathname, "/queues/:queueId/demo-reset")) && method === "POST") {
           res = await demoResetQueue(request, env, m.queueId);

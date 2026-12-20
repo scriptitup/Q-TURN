@@ -9,13 +9,34 @@
   function card(queue) {
     const article = document.createElement("article");
     article.className = "qcard";
-    article.innerHTML = '<div class="qhead"><div><h3></h3><span class="cat"></span></div><span class="pill">Open</span></div><div class="meta"><div class="stat"><b class="waiting"></b><span>Waiting</span></div><div class="stat"><b class="slot"></b><span>Turn length</span></div><div class="stat"><b class="org"></b><span>Host</span></div></div><div class="acts"><a class="btn" href="join.html">Join queue</a></div>';
+    article.innerHTML = '<div class="qhead"><div><h3></h3><span class="cat"></span></div><span class="pill">Open</span></div><div class="meta"><div class="stat"><b class="waiting"></b><span>Waiting</span></div><div class="stat"><b class="slot"></b><span>Turn length</span></div><div class="stat"><b class="org"></b><span>Host</span></div></div><div class="acts"><a class="btn" href="join.html">Join queue</a><button class="btn ghost details-button" type="button">Show details</button></div><div class="queue-details" hidden><strong>People in this queue</strong><div class="queue-people"></div></div>';
     article.querySelector("h3").textContent = queue.name;
     article.querySelector(".cat").textContent = queue.service_name;
     article.querySelector(".waiting").textContent = Number(queue.waiting_count || 0);
     article.querySelector(".slot").textContent = `${queue.slot_minutes} min`;
     article.querySelector(".org").textContent = queue.organization_name || "Q-Turn";
     article.querySelector("a").href = `join.html?queue=${encodeURIComponent(queue.id)}`;
+    article.querySelector(".details-button").addEventListener("click", async event => {
+      const button = event.currentTarget;
+      const details = article.querySelector(".queue-details");
+      if (!details.hidden) { details.hidden = true; button.textContent = "Show details"; return; }
+      button.disabled = true; button.textContent = "Loading…";
+      try {
+        const response = await fetch(`${api}/queues/${encodeURIComponent(queue.id)}/public-entries`);
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.message || "Unable to load queue details.");
+        const people = article.querySelector(".queue-people");
+        people.replaceChildren();
+        if (!data.entries?.length) people.innerHTML = '<span class="queue-empty">No one has joined yet.</span>';
+        else data.entries.forEach(entry => {
+          const row = document.createElement("div"); row.className = "queue-person";
+          row.innerHTML = `<strong>#${entry.queue_number}</strong><span>${entry.status === "offered" ? "Called" : entry.status[0].toUpperCase() + entry.status.slice(1)}</span>`;
+          people.append(row);
+        });
+        details.hidden = false; button.textContent = "Hide details";
+      } catch (error) { button.textContent = error.message || "Unable to load"; }
+      button.disabled = false;
+    });
     return article;
   }
   async function createQueue() {

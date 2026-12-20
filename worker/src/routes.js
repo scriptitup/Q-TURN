@@ -593,6 +593,19 @@ export async function listQueueEntries(request, env, queueId) {
   });
 }
 
+export async function listPublicQueueEntries(request, env, queueId) {
+  const queue = await env.DB.prepare(
+    "SELECT id, name, service_name, status, slot_minutes FROM queues WHERE id = ?"
+  ).bind(queueId).first();
+  if (!queue) return errorJson(404, "not_found", "Queue not found.");
+  const entries = await env.DB.prepare(
+    `SELECT queue_number, status FROM queue_entries
+     WHERE queue_id = ? AND status IN ('waiting', 'offered', 'booked')
+     ORDER BY queue_number ASC`
+  ).bind(queueId).all();
+  return json({ ok: true, queue, entries: entries.results || [] });
+}
+
 export async function demoResetQueue(request, env, queueId) {
   const auth = await requireAuth(request, env);
   if (auth.response) return auth.response;
