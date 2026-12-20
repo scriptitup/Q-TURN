@@ -22,5 +22,5 @@ crons = ["* * * * *"]
 [[env.production.d1_databases]]
 binding = "DB"
 database_name = "fee-queue-db-prod"
-database_id = "550aed2e-cf81-4b58-b8c5-46f41ecf9e83"
+database_id = "550ead2e-cf81-4b58-b8c5-46f41ecf9e83"
 migrations_dir = "migrations"
