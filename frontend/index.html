@@ -5,7 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Q-Turn – Time is Money</title>
 <link rel="stylesheet" href="index.css">
+<link rel="stylesheet" href="profile.css">
 <script src="index.js"></script>
+<script src="profile.js" defer></script>
 </head>
 <body>
 
@@ -36,6 +38,17 @@
         </button>
       </div>
       <a class="btn" href="dashboard.html">Sign in</a>
+      <div class="profile" data-profile>
+        <button class="profile-button" type="button" data-profile-button aria-label="Open profile menu" aria-expanded="false" aria-controls="profile-panel">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+        </button>
+        <div class="profile-panel" id="profile-panel" data-profile-panel hidden>
+          <p class="profile-name" data-profile-name></p>
+          <p class="profile-role" data-profile-role></p>
+          <p class="profile-email" data-profile-email></p>
+          <a href="index.html">Log out</a>
+        </div>
+      </div>
     </header>
 
     <main>
