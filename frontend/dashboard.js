@@ -44,6 +44,7 @@ function renderEntries(data) {
   $("share-panel")?.removeAttribute("hidden");
   $("queue-share-id").textContent = q.id;
   $("student-join-link").href = `join.html?queue=${encodeURIComponent(q.id)}`;
+  $("open-queue").hidden = q.status === "open";
   $("call-next").disabled = !entries.some((entry) => entry.status === "waiting");
   body.innerHTML = entries.length ? entries.map((entry) => `<tr><td>#${entry.queue_number}</td><td class="num"><span class="pill ${entry.status === "offered" ? "paused" : ""}">${esc(entry.status)}</span></td><td>${esc(entry.user_id.slice(0, 8))}…</td><td class="num"><button class="btn ghost" type="button" data-call="${entry.id}" ${entry.status !== "waiting" ? "disabled" : ""}>Call</button></td></tr>`).join("") : '<tr><td colspan="4" class="empty">No students have joined this queue yet.</td></tr>';
 }
@@ -53,8 +54,7 @@ async function createQueue() {
   const service = prompt("Service name", "Fee Payment"); if (!service?.trim()) return;
   try {
     const org = await QTURN_API.request("/organizations", { method: "POST", body: JSON.stringify({ name: "College Fee Office" }) });
-    const created = await QTURN_API.request("/queues", { method: "POST", body: JSON.stringify({ organization_id: org.organization.id, name: name.trim(), service_name: service.trim(), slot_minutes: 10 }) });
-    await QTURN_API.request(`/queues/${created.queue.id}`, { method: "PATCH", body: JSON.stringify({ status: "open" }) });
+    const created = await QTURN_API.request("/queues", { method: "POST", body: JSON.stringify({ organization_id: org.organization.id, name: name.trim(), service_name: service.trim(), slot_minutes: 10, status: "open" }) });
     saveQueue(created.queue.id); setStatus("Queue created and open. Share the queue ID below.", "ok"); await loadQueue();
   } catch (error) { setStatus(error.message, "bad"); }
 }
@@ -70,6 +70,10 @@ document.addEventListener("DOMContentLoaded", async () => {
   $("range")?.addEventListener("change", loadQueue);
   $("new-queue")?.addEventListener("click", createQueue);
   $("call-next")?.addEventListener("click", () => callStudent());
+  $("open-queue")?.addEventListener("click", async () => {
+    try { await QTURN_API.request(`/queues/${encodeURIComponent(queueId())}`, { method: "PATCH", body: JSON.stringify({ status: "open" }) }); setStatus("Queue is open", "ok"); await loadQueue(); }
+    catch (error) { setStatus(error.message, "bad"); }
+  });
   $("copy-queue-id")?.addEventListener("click", async () => {
     const id = queueId();
     if (!id) return;

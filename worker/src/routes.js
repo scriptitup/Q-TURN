@@ -90,9 +90,13 @@ export async function createQueue(request, env) {
   const name = asNonEmptyString(body?.name);
   const serviceName = asNonEmptyString(body?.service_name);
   const slotMinutes = asPositiveInt(body?.slot_minutes, 10);
+  const status = asNonEmptyString(body?.status) || "draft";
 
   if (!organizationId || !name || !serviceName) {
     return errorJson(400, "bad_request", "organization_id, name, and service_name are required.");
+  }
+  if (!["draft", "open"].includes(status)) {
+    return errorJson(400, "bad_request", "status must be draft or open.");
   }
   if (slotMinutes === null) {
     return errorJson(400, "bad_request", "slot_minutes must be a positive integer.");
@@ -108,8 +112,8 @@ export async function createQueue(request, env) {
   const createdAt = nowIso();
   await env.DB.prepare(
     `INSERT INTO queues (id, organization_id, name, service_name, status, slot_minutes, created_at)
-     VALUES (?, ?, ?, ?, 'draft', ?, ?)`
-  ).bind(queueId, organizationId, name, serviceName, slotMinutes, createdAt).run();
+     VALUES (?, ?, ?, ?, ?, ?, ?)`
+  ).bind(queueId, organizationId, name, serviceName, status, slotMinutes, createdAt).run();
 
   return json({
     ok: true,
@@ -118,7 +122,7 @@ export async function createQueue(request, env) {
       organization_id: organizationId,
       name,
       service_name: serviceName,
-      status: "draft",
+       status,
       slot_minutes: slotMinutes,
       created_at: createdAt,
     },
