@@ -18,8 +18,11 @@
       const result = signup ? await QTURN_API.signUp($("email").value.trim(), $("password").value) : await QTURN_API.signIn($("email").value.trim(), $("password").value);
       if (result.error) throw result.error;
       if (signup && !result.data.session) { message("Account created. Check your email, then sign in.", true); return; }
-      const next = new URLSearchParams(location.search).get("next");
-      location.href = next || "dashboard.html";
+      const requestedNext = new URLSearchParams(location.search).get("next");
+      const allowedNext = new Set([
+        "dashboard.html", "dashboard.html#queues", "join.html", "offers.html", "settings.html",
+      ]);
+      location.href = allowedNext.has(requestedNext) ? requestedNext : "dashboard.html";
     } catch (error) {
       const text = error.message || "Unable to sign in.";
       if (signup && /only request this after|rate limit|too many/i.test(text)) {
