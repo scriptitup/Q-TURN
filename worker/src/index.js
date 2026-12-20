@@ -31,7 +31,7 @@ function corsHeaders(env, request) {
   const allowOrigin = configured ? (origin === configured ? configured : configured) : (origin || "*");
   const headers = {
     "access-control-allow-origin": allowOrigin,
-    "access-control-allow-methods": "GET,POST,PATCH,OPTIONS",
+    "access-control-allow-methods": "GET,POST,PATCH,DELETE,OPTIONS",
     "access-control-allow-headers": "Authorization,Content-Type,X-Dev-User-Id,X-Dev-User-Email",
     "access-control-max-age": "86400",
   };

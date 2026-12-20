@@ -11,6 +11,13 @@ function fmt(n) { return Number(n || 0).toLocaleString("en-IN"); }
 function setStatus(text, kind = "") { const el = document.getElementById("dashboard-status"); if (el) { el.textContent = text; el.className = `dashboard-status ${kind}`; } }
 function queueId() { return localStorage.getItem("qturn-admin-queue-id"); }
 function saveQueue(id) { localStorage.setItem("qturn-admin-queue-id", id); }
+function syncNavigation() {
+  const active = location.hash === "#queues" ? "queues" : "dashboard";
+  document.querySelectorAll(".menu a[data-nav]").forEach((link) => {
+    if (link.dataset.nav === active) link.setAttribute("aria-current", "page");
+    else link.removeAttribute("aria-current");
+  });
+}
 
 async function requireSession() {
   try { const session = await QTURN_API.session(); if (!session) location.href = "login.html?next=dashboard.html"; return session; }
@@ -53,7 +60,7 @@ async function loadStudentStatus() {
 function renderEntries(data) {
   const entries = data?.entries || [];
   const counts = Object.fromEntries((data?.counts || []).map((x) => [x.status, x.count]));
-  $("s-total").textContent = fmt(entries.length); $("s-wait").textContent = fmt(counts.waiting); $("s-offers").textContent = fmt(counts.booked); $("s-appr").textContent = fmt(counts.booked);
+  $("s-total").textContent = fmt(entries.length); $("s-wait").textContent = fmt(counts.waiting); $("s-offers").textContent = fmt(counts.offered); $("s-appr").textContent = fmt(counts.booked);
   const body = $("rows");
   if (!data) { body.innerHTML = '<tr><td colspan="4" class="empty">No queue yet. Select New queue to create one.</td></tr>'; return; }
   const q = data.queue;
@@ -62,7 +69,7 @@ function renderEntries(data) {
   $("queue-share-id").textContent = q.id;
   $("student-join-link").href = `join.html?queue=${encodeURIComponent(q.id)}`;
   $("open-queue").hidden = q.status === "open";
-  $("call-next").disabled = !entries.some((entry) => entry.status === "waiting");
+  $("call-next").disabled = !entries.some((entry) => entry.status === "waiting") || entries.some((entry) => entry.status === "offered");
   body.innerHTML = entries.length ? entries.map((entry) => `<tr><td>#${entry.queue_number}</td><td class="num"><span class="pill ${entry.status === "offered" ? "paused" : ""}">${esc(entry.status)}</span></td><td>${esc(entry.user_id.slice(0, 8))}…</td><td class="num"><button class="btn ghost" type="button" data-call="${entry.id}" ${entry.status !== "waiting" ? "disabled" : ""}>Call</button></td></tr>`).join("") : '<tr><td colspan="4" class="empty">No students have joined this queue yet.</td></tr>';
 }
 
@@ -82,6 +89,8 @@ async function callStudent(entryId) {
 }
 
 document.addEventListener("DOMContentLoaded", async () => {
+  syncNavigation();
+  window.addEventListener("hashchange", syncNavigation);
   applyTheme(currentTheme());
   document.querySelector(".theme")?.addEventListener("click", (event) => { const button = event.target.closest("button[data-theme]"); if (button) chooseTheme(button.dataset.theme); });
   $("range")?.addEventListener("change", loadQueue);

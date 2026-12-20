@@ -1,5 +1,5 @@
 // Shared navigation behavior and access checks for authenticated Q-Turn pages.
-const protectedPages = new Set(["dashboard.html", "join.html", "settings.html"]);
+const protectedPages = new Set(["dashboard.html", "join.html", "settings.html", "confirmation.html"]);
 const currentPage = window.location.pathname.split("/").pop();
 
 if (protectedPages.has(currentPage)) {

@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Confirmation – Q-Turn</title>
+  <link rel="stylesheet" href="dashboard.css">
+  <script src="config.js"></script>
+  <script src="api.js"></script>
+  <script src="auth-nav.js"></script>
+  <script src="confirmation.js" defer></script>
+</head>
+<body>
+<div class="app">
+  <aside>
+    <a class="brand" href="index.html" aria-label="Q-Turn home"><span>Q-Turn</span></a>
+    <nav class="menu" aria-label="Main navigation">
+      <a href="dashboard.html">Dashboard</a>
+      <a href="dashboard.html#queues">Queues</a>
+      <a href="confirmation.html" aria-current="page">Confirmation</a>
+      <a href="settings.html">Settings</a>
+      <a href="index.html" data-logout>Log out</a>
+    </nav>
+  </aside>
+  <main class="content">
+    <div class="top">
+      <div>
+        <h1>Confirmation</h1>
+        <p>Review and respond when the host calls your turn.</p>
+      </div>
+    </div>
+    <section class="panel" aria-labelledby="confirmation-title">
+      <div class="panel-head">
+        <div>
+          <h2 id="confirmation-title">Your queue offer</h2>
+          <p id="confirmation-queue"></p>
+        </div>
+        <button class="btn ghost" id="refresh-confirmation" type="button">Refresh</button>
+      </div>
+      <div class="student-status-grid">
+        <div><span>Token</span><strong id="confirmation-token">–</strong></div>
+        <div><span>Status</span><strong id="confirmation-state">–</strong></div>
+        <div><span>Offer expires</span><strong id="confirmation-expiry">–</strong></div>
+      </div>
+      <p class="dashboard-status" id="confirmation-message" role="status" aria-live="polite">Loading your queue status…</p>
+      <div class="panel-actions">
+        <button class="btn" id="approve-offer" type="button" hidden>Approve</button>
+        <button class="btn danger" id="decline-offer" type="button" hidden>Decline</button>
+        <a class="btn ghost" href="join.html">Join a queue</a>
+      </div>
+    </section>
+  </main>
+</div>
+</body>
+</html>

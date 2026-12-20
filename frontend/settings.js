@@ -66,7 +66,7 @@ const SECTIONS = {
   ]
 };
 
-const MENU = [["Dashboard","dashboard.html","grid"],["Queues","dashboard.html#queues","people"],["Settings","settings.html","gear"],["Log out","index.html","logout"]];
+const MENU = [["Dashboard","dashboard.html","grid"],["Queues","dashboard.html#queues","people"],["Confirmation","confirmation.html","confirm"],["Settings","settings.html","gear"],["Log out","index.html","logout"]];
 const COPY = {
   host: "Control how your queues run and how people reach you.",
   customer: "Control how you join queues and get notified."
@@ -77,6 +77,7 @@ const ICONS = {
   mail:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 5h18v14H3zm2 2.5 7 5 7-5V7H5z"/></svg>',
   clock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
   gear:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg>',
+  confirm:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="m8 12 3 3 5-6"/></svg>',
   logout:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 4H5v16h4M16 8l4 4-4 4M20 12H9"/></svg>'
 };
 

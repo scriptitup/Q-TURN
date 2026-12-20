@@ -327,11 +327,20 @@ async function offerNextInQueue(env, queueId) {
   if (!queue) return { error: errorJson(404, 'not_found', 'Queue not found.') };
   if (queue.status !== 'open') return { error: errorJson(409, 'queue_not_open', 'Queue is not open.') };
   const ts = nowIso();
-  // MVP: calling next immediately books the next waiting person. There is no
-  // approval step yet; the student sees the live queue status instead.
+  const pendingOffer = await env.DB.prepare(
+    `SELECT o.id
+     FROM offers o
+     JOIN queue_entries e ON e.id = o.queue_entry_id
+     WHERE e.queue_id = ? AND o.status = 'pending' AND o.expires_at > ?
+     LIMIT 1`
+  ).bind(queueId, ts).first();
+  if (pendingOffer) {
+    return { error: errorJson(409, 'offer_pending', 'Wait for the current queue offer to be answered.') };
+  }
+
   const claimed = await env.DB.prepare(
     `UPDATE queue_entries
-     SET status='booked', updated_at=?
+     SET status='offered', updated_at=?
      WHERE id = (
        SELECT id FROM queue_entries
        WHERE queue_id=? AND status='waiting'
@@ -343,17 +352,19 @@ async function offerNextInQueue(env, queueId) {
   if (!claimed) {
     return { ok: true, queue_id: queueId, entry: null, message: 'No waiting entries.' };
   }
-  const appointment = { id: id(), queue_entry_id: claimed.id, starts_at: ts, ends_at: addMinutes(ts, queue.slot_minutes || 10), status: 'booked', created_at: ts };
-  await env.DB.prepare(
-    `INSERT INTO appointments (id, queue_entry_id, starts_at, ends_at, status, created_at)
-     VALUES (?, ?, ?, ?, 'booked', ?)`
-  ).bind(appointment.id, appointment.queue_entry_id, appointment.starts_at, appointment.ends_at, appointment.created_at).run();
-  return {
-    ok: true,
-    queue_id: queueId,
-    entry: claimed,
-    appointment,
+
+  const offer = {
+    id: id(),
+    queue_entry_id: claimed.id,
+    status: 'pending',
+    expires_at: addMinutes(ts, queue.slot_minutes || 10),
+    created_at: ts,
   };
+  await env.DB.prepare(
+    `INSERT INTO offers (id, queue_entry_id, status, expires_at, created_at)
+     VALUES (?, ?, ?, ?, ?)`
+  ).bind(offer.id, offer.queue_entry_id, offer.status, offer.expires_at, offer.created_at).run();
+  return { ok: true, queue_id: queueId, entry: claimed, offer };
 }
 
 export async function offerNext(request, env, queueId) {
