@@ -8,6 +8,7 @@ import { json, errorJson } from "./http.js";
 import { requireAuth } from "./auth.js";
 import {
   createOrganization,
+  listMyQueues,
   createQueue,
   updateQueue,
   getQueue,
@@ -98,8 +99,11 @@ export default {
 
     try {
       let res;
-      if (method === "GET" && pathname === "/health") res = await handleHealth(request, env);
+      if (method === "GET" && pathname === "/") {
+        res = Response.redirect("https://q-turn-web.vercel.app/", 302);
+      } else if (method === "GET" && pathname === "/health") res = await handleHealth(request, env);
       else if (method === "GET" && pathname === "/me") res = await handleMe(request, env);
+      else if (method === "GET" && pathname === "/queues/mine") res = await listMyQueues(request, env);
       else if (method === "POST" && pathname === "/organizations") res = await createOrganization(request, env);
       else if (method === "POST" && pathname === "/queues") res = await createQueue(request, env);
       else {
