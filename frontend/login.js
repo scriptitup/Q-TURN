@@ -24,7 +24,7 @@
       if (signup && !result.data.session) { message("Account created. Check your email, then sign in.", true); return; }
       const requestedNext = new URLSearchParams(location.search).get("next");
       const allowedNext = new Set([
-        "dashboard.html", "dashboard.html#queues", "join.html", "settings.html",
+        "dashboard.html", "dashboard.html#queues", "join.html", "settings.html", "confirmation.html",
       ]);
       location.href = allowedNext.has(requestedNext) ? requestedNext : "dashboard.html";
     } catch (error) {

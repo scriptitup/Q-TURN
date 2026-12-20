@@ -20,4 +20,4 @@ that exact origin, for example `https://q-turn.vercel.app`.
 
 The organizer signs in at `login.html`, creates a queue from `dashboard.html`,
 and calls the next student. A student signs in, opens `join.html`, enters the
-queue ID, and responds to offers in `offers.html`.
+queue ID, then approves or declines offers from `confirmation.html`.

@@ -11,8 +11,8 @@
       $("page-title").textContent = "Your queue status"; $("page-subtitle").textContent = queue.name;
       $("status-count").textContent = Number(queue.waiting_count || 0);
       $("status-token").textContent = `Your token: #${entry.queue_number}`;
-      $("status-title").textContent = entry.status === "booked" ? "It is your turn" : "You are in the queue";
-      $("status-subtitle").textContent = entry.status === "booked" ? "The host has called you." : "The host will call the next person from the dashboard.";
+      $("status-title").textContent = entry.status === "offered" ? "Your turn is ready" : entry.status === "booked" ? "Your turn is confirmed" : "You are in the queue";
+      $("status-subtitle").textContent = entry.status === "offered" ? "Approve or decline this offer from the Confirmation page." : entry.status === "booked" ? "Your appointment is confirmed." : "The host will call the next person from the dashboard.";
       fail("");
     } catch (e) { fail(e.message); }
   }
