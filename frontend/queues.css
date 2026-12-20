@@ -55,6 +55,7 @@ aside{background:var(--side);border-right:1px solid var(--divider);padding:22px 
 .top{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap}
 .top h1{font-size:1.7rem;font-weight:800;letter-spacing:-.01em}
 .top p{margin-top:4px;color:var(--muted);font-size:.9rem}
+.queue-intro{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-top:26px;padding:16px 18px;background:var(--card);border:1px solid var(--divider);border-radius:14px}.queue-intro span{color:var(--muted);font-size:.85rem}
 .theme{display:inline-flex;background:var(--card);border:1px solid var(--divider);border-radius:999px;padding:3px;gap:2px}
 .theme button{width:32px;height:30px;border:0;border-radius:999px;background:transparent;color:var(--muted);display:grid;place-items:center;cursor:pointer;transition:background .15s,color .15s}
 .theme button svg{width:16px;height:16px}
@@ -100,6 +101,7 @@ input[type=search]{flex:1;min-width:180px;max-width:340px}
 .pill.warn{background:var(--warn-bg);color:var(--warn-ink)}
 .pill.off{background:var(--off-bg);color:var(--off-ink)}
 .empty{padding:28px 12px;text-align:center;color:var(--muted);font-size:.88rem;grid-column:1/-1}
+.queue-dialog{width:min(460px,calc(100% - 32px));border:1px solid var(--divider);border-radius:16px;padding:0;background:var(--card);color:var(--ink);box-shadow:0 24px 80px rgba(0,0,0,.3)}.queue-dialog::backdrop{background:rgba(4,24,28,.55)}.queue-dialog form{padding:26px}.dialog-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:22px}.dialog-head h2{font-size:1.35rem;margin-top:4px}.eyebrow{color:var(--muted);font-size:.68rem;font-weight:700;letter-spacing:.14em}.dialog-close{border:0;background:transparent;color:var(--muted);font-size:1.6rem;cursor:pointer}.queue-dialog label{display:block;margin:14px 0;color:var(--muted);font-size:.8rem;font-weight:600}.queue-dialog input,.queue-dialog select{display:block;width:100%;margin-top:7px;padding:12px 14px;border:1px solid var(--divider);border-radius:8px;background:var(--bg2);color:var(--ink);font:inherit}.dialog-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:24px}
 
 /* panels (detail list, my token) */
 .panel{background:var(--card);border:1px solid var(--divider);border-radius:16px;margin-top:22px;padding:20px}

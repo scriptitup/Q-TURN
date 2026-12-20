@@ -99,6 +99,15 @@
     </section>
   </div>
 </div>
+<dialog id="queue-dialog" class="queue-dialog">
+  <form method="dialog" id="queue-form">
+    <div class="dialog-head"><div><p class="eyebrow">HOST SETUP</p><h2>Create a queue</h2></div><button class="dialog-close" value="cancel" aria-label="Close">×</button></div>
+    <label>Queue name<input id="queue-name-input" required value="Fee Counter" placeholder="Fee Counter"></label>
+    <label>Service name<input id="service-name-input" required value="Fee Payment" placeholder="Fee Payment"></label>
+    <label>Time per person<select id="slot-minutes-input"><option value="5">5 minutes</option><option value="10" selected>10 minutes</option><option value="15">15 minutes</option><option value="20">20 minutes</option><option value="30">30 minutes</option></select></label>
+    <div class="dialog-actions"><button class="btn ghost" value="cancel">Cancel</button><button class="btn" id="create-queue-submit" value="default">Create queue</button></div>
+  </form>
+</dialog>
 
 </body>
 </html>
