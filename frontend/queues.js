@@ -9,7 +9,7 @@
   function card(queue) {
     const article = document.createElement("article");
     article.className = "qcard";
-    article.innerHTML = '<div class="qhead"><div><h3></h3><span class="cat"></span></div><span class="pill">Open</span></div><div class="meta"><div class="stat"><b class="waiting"></b><span>Waiting</span></div><div class="stat"><b class="slot"></b><span>Turn length</span></div><div class="stat"><b class="org"></b><span>Host</span></div></div><div class="acts"><a class="btn" href="join.html">Join queue</a><button class="btn ghost details-button" type="button">Show details</button></div><div class="queue-details" hidden><strong>People in this queue</strong><div class="queue-people"></div></div>';
+    article.innerHTML = '<div class="qhead"><div><h3></h3><span class="cat"></span></div><span class="pill">Open</span></div><div class="meta"><div class="stat"><b class="waiting"></b><span>Waiting</span></div><div class="stat"><b class="slot"></b><span>Turn length</span></div><div class="stat"><b class="org"></b><span>Host</span></div></div><div class="acts"><a class="btn" href="join.html">Join queue</a><button class="btn ghost details-button" type="button">Show details</button></div><div class="queue-details" hidden><div class="queue-you" hidden></div><strong>People in this queue</strong><div class="queue-people"></div></div>';
     article.querySelector("h3").textContent = queue.name;
     article.querySelector(".cat").textContent = queue.service_name;
     article.querySelector(".waiting").textContent = Number(queue.waiting_count || 0);
@@ -27,10 +27,22 @@
         if (!response.ok) throw new Error(data.message || "Unable to load queue details.");
         const people = article.querySelector(".queue-people");
         people.replaceChildren();
+        let myToken = null;
+        if (localStorage.getItem("qturn-student-queue-id") === queue.id) {
+          try {
+            const mine = await QTURN_API.request(`/queues/${encodeURIComponent(queue.id)}/status`);
+            myToken = Number(mine.entry?.queue_number);
+            const ahead = Math.max(0, myToken - 1);
+            const you = article.querySelector(".queue-you");
+            you.textContent = `Your token: #${myToken} · ${ahead} ${ahead === 1 ? "person" : "people"} ahead`;
+            you.hidden = false;
+          } catch {}
+        }
         if (!data.entries?.length) people.innerHTML = '<span class="queue-empty">No one has joined yet.</span>';
         else data.entries.forEach(entry => {
           const row = document.createElement("div"); row.className = "queue-person";
-          row.innerHTML = `<strong>#${entry.queue_number}</strong><span>${entry.status === "offered" ? "Called" : entry.status[0].toUpperCase() + entry.status.slice(1)}</span>`;
+          if (Number(entry.queue_number) === myToken) row.classList.add("is-you");
+          row.innerHTML = `<strong>#${entry.queue_number}${Number(entry.queue_number) === myToken ? " · You" : ""}</strong><span>${entry.status === "offered" ? "Called" : entry.status[0].toUpperCase() + entry.status.slice(1)}</span>`;
           people.append(row);
         });
         details.hidden = false; button.textContent = "Hide details";
