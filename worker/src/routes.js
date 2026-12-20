@@ -273,7 +273,7 @@ export async function getMyQueueStatus(request, env, queueId) {
      FROM offers WHERE queue_entry_id = ? ORDER BY created_at DESC LIMIT 1`
   ).bind(entry.id).first();
 
-  const waitingCount = Math.max(0, Number(counts?.waiting_count || 0) - (entry.status === "waiting" ? 1 : 0));
+  const waitingCount = Math.max(0, Number(entry.queue_number || 1) - 1);
   return json({ ok: true, queue: { ...queue, ...counts, waiting_count: waitingCount }, entry: { ...entry, people_ahead: Number(position?.people_ahead || 0), position: Number(position?.people_ahead || 0) + 1 }, offer: offer || null });
 }
 
