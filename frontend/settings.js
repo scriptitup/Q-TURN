@@ -32,7 +32,7 @@ const SECTIONS = {
     {title:"Notifications", desc:"How Q-Turn reaches you when your turn comes.", fields:[
       {key:"channel", type:"select", label:"Send alerts by", def:"push",
         options:[["push","Push notification"],["email","Email"],["both","Push and email"]]},
-      {key:"notifyOffer", type:"toggle", label:"Tell me when my turn is offered", hint:"You can approve or decline the offer", def:true},
+      {key:"notifyOffer", type:"toggle", label:"Tell me when my turn is called", hint:"You can check your live queue status", def:true},
       {key:"notifyAhead", type:"toggle", label:"Warn me before my turn", def:false},
       {key:"aheadCount", type:"number", label:"Warn me when this many people are ahead", def:3, min:1, max:50, showIf:"notifyAhead"}]},
     {title:"Privacy", fields:[
@@ -52,12 +52,12 @@ const SECTIONS = {
       {key:"offerTimeout", type:"select", label:"Time to reply to an offer", def:"30", showIf:"autoMove",
         options:[["10","10 minutes"],["30","30 minutes"],["60","1 hour"],["120","2 hours"],["1440","24 hours"]]},
       {key:"allowRejoin", type:"toggle", label:"Let people rejoin after declining", hint:"Off sends them to the back only if they join again", def:false}]},
-    {title:"Working hours", desc:"Offers are only booked inside these hours.", fields:[
+    {title:"Working hours", desc:"Queue calls are only made inside these hours.", fields:[
       {key:"opens",  type:"time", label:"Opens",  def:"09:00"},
       {key:"closes", type:"time", label:"Closes", def:"18:00"}]},
     {title:"Host alerts", fields:[
       {key:"notifyJoin",    type:"toggle", label:"Alert me when someone joins", def:false},
-      {key:"notifyDecline", type:"toggle", label:"Alert me when an offer is declined", def:true}]},
+      {key:"notifyDecline", type:"toggle", label:"Alert me when a queue call is missed", def:true}]},
     {title:"FAQ assistant", desc:"Answers questions using only the text below.", fields:[
       {key:"faqOn", type:"toggle", label:"Turn on the FAQ assistant", def:true},
       {key:"faqText", type:"textarea", label:"FAQ text", stack:true, showIf:"faqOn", max:2000,
@@ -66,7 +66,7 @@ const SECTIONS = {
   ]
 };
 
-const MENU = [["Dashboard","dashboard.html","grid"],["Queues","dashboard.html#queues","people"],["Offers","offers.html","mail"],["Settings","settings.html","gear"]];
+const MENU = [["Dashboard","dashboard.html","grid"],["Queues","dashboard.html#queues","people"],["Settings","settings.html","gear"],["Log out","index.html","logout"]];
 const COPY = {
   host: "Control how your queues run and how people reach you.",
   customer: "Control how you join queues and get notified."
@@ -76,7 +76,8 @@ const ICONS = {
   people:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><circle cx="17" cy="9" r="2.8"/><path d="M2 20c0-3.6 3.1-6 7-6s7 2.4 7 6z"/></svg>',
   mail:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 5h18v14H3zm2 2.5 7 5 7-5V7H5z"/></svg>',
   clock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
-  gear:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg>'
+  gear:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg>',
+  logout:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 4H5v16h4M16 8l4 4-4 4M20 12H9"/></svg>'
 };
 
 /* ---- State ---- */
@@ -162,6 +163,7 @@ function renderChrome(){
   $("menu").replaceChildren(...MENU.map(([label, href, icon]) => {
     const a = h("a", {href}); a.innerHTML = ICONS[icon]; a.append(label);
     if (label === "Settings") a.setAttribute("aria-current", "page");
+    if (label === "Log out") a.setAttribute("data-logout", "");
     return h("li", {}, a);
   }));
   $("sub").textContent = COPY[role];

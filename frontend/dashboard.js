@@ -36,7 +36,7 @@ async function loadQueue() {
 function renderEntries(data) {
   const entries = data?.entries || [];
   const counts = Object.fromEntries((data?.counts || []).map((x) => [x.status, x.count]));
-  $("s-total").textContent = fmt(entries.length); $("s-wait").textContent = fmt(counts.waiting); $("s-offers").textContent = fmt(counts.offered); $("s-appr").textContent = fmt(counts.booked);
+  $("s-total").textContent = fmt(entries.length); $("s-wait").textContent = fmt(counts.waiting); $("s-offers").textContent = fmt(counts.booked); $("s-appr").textContent = fmt(counts.booked);
   const body = $("rows");
   if (!data) { body.innerHTML = '<tr><td colspan="4" class="empty">No queue yet. Select New queue to create one.</td></tr>'; return; }
   const q = data.queue;
