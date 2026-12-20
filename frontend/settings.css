@@ -55,8 +55,8 @@ aside{background:var(--side);border-right:1px solid var(--divider);padding:22px 
 
 /* theme toggle (same as dashboard) */
 .theme{display:inline-flex;background:var(--card);border:1px solid var(--divider);border-radius:999px;padding:3px;gap:2px}
-.theme button{width:32px;height:30px;border:0;border-radius:999px;background:transparent;color:var(--muted);display:grid;place-items:center;cursor:pointer;transition:background .15s,color .15s}
-.theme button svg{width:16px;height:16px}
+.theme button{width:40px;height:40px;border:0;border-radius:999px;background:transparent;color:var(--muted);display:grid;place-items:center;cursor:pointer;transition:background .15s,color .15s}
+.theme button svg{width:18px;height:18px}
 .theme button:hover{color:var(--ink)}
 .theme button[aria-pressed="true"]{background:var(--teal);color:#fff}
 
