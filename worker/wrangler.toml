@@ -16,6 +16,10 @@ migrations_dir = "migrations"
 [env.production]
 name = "q-turn"
 
+[env.production.vars]
+SUPABASE_URL = "https://fdsoog1rcygzxjocnqtv.supabase.co"
+SUPABASE_JWT_AUD = "authenticated"
+
 [env.production.triggers]
 crons = ["* * * * *"]
 
