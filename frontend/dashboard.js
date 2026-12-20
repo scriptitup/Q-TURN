@@ -12,7 +12,7 @@ function setStatus(text, kind = "") { const el = document.getElementById("dashbo
 function queueId() { return localStorage.getItem("qturn-admin-queue-id"); }
 function saveQueue(id) { localStorage.setItem("qturn-admin-queue-id", id); }
 function syncNavigation() {
-  const active = location.hash === "#queues" ? "queues" : "dashboard";
+  const active = "dashboard";
   document.querySelectorAll(".menu a[data-nav]").forEach((link) => {
     if (link.dataset.nav === active) link.setAttribute("aria-current", "page");
     else link.removeAttribute("aria-current");
@@ -81,11 +81,24 @@ function renderEntries(data) {
 }
 
 async function createQueue() {
-  const name = prompt("Queue name", "Fee Counter"); if (!name?.trim()) return;
-  const service = prompt("Service name", "Fee Payment"); if (!service?.trim()) return;
+  const dialog = $("queue-dialog");
+  if (!dialog) return;
+  dialog.showModal();
+  const result = await new Promise(resolve => {
+    const form = $("queue-form");
+    const done = event => { form.removeEventListener("close", done); resolve(dialog.returnValue); };
+    dialog.addEventListener("close", done, { once: true });
+    form.addEventListener("submit", event => {
+      if (!$("queue-name-input").value.trim() || !$("service-name-input").value.trim()) { event.preventDefault(); }
+    }, { once: true });
+  });
+  if (result !== "default") return;
+  const name = $("queue-name-input").value.trim();
+  const service = $("service-name-input").value.trim();
+  const slotMinutes = Number($("slot-minutes-input").value);
   try {
     const org = await QTURN_API.request("/organizations", { method: "POST", body: JSON.stringify({ name: "College Fee Office" }) });
-    const created = await QTURN_API.request("/queues", { method: "POST", body: JSON.stringify({ organization_id: org.organization.id, name: name.trim(), service_name: service.trim(), slot_minutes: 10, status: "open" }) });
+    const created = await QTURN_API.request("/queues", { method: "POST", body: JSON.stringify({ organization_id: org.organization.id, name, service_name: service, slot_minutes: slotMinutes, status: "open" }) });
     saveQueue(created.queue.id); setStatus("Queue created and open. Share the queue ID below.", "ok"); await loadQueue();
   } catch (error) { setStatus(error.message, "bad"); }
 }
