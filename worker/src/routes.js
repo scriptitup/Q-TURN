@@ -262,13 +262,18 @@ export async function getMyQueueStatus(request, env, queueId) {
   ).bind(queueId, auth.user.id).first();
   if (!entry) return errorJson(404, "not_found", "No queue entry found for this user.");
 
+  const position = await env.DB.prepare(
+    `SELECT COUNT(*) AS people_ahead FROM queue_entries
+     WHERE queue_id = ? AND queue_number < ? AND status IN ('waiting', 'offered')`
+  ).bind(queueId, entry.queue_number).first();
+
   // Include latest offer if any (useful for offered state).
   const offer = await env.DB.prepare(
     `SELECT id, status, expires_at, responded_at, created_at
      FROM offers WHERE queue_entry_id = ? ORDER BY created_at DESC LIMIT 1`
   ).bind(entry.id).first();
 
-  return json({ ok: true, queue: { ...queue, ...counts }, entry, offer: offer || null });
+  return json({ ok: true, queue: { ...queue, ...counts }, entry: { ...entry, people_ahead: Number(position?.people_ahead || 0), position: Number(position?.people_ahead || 0) + 1 }, offer: offer || null });
 }
 
 export async function cancelMyEntry(request, env, queueId) {

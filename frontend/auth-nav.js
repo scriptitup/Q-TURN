@@ -23,7 +23,7 @@ function renderSharedSidebar() {
     const items = [
       ["dashboard", "Dashboard", "dashboard.html"],
       ["queues", "Queues", currentPage === "dashboard.html" ? "#queues" : "dashboard.html#queues"],
-      ["confirmation", "Confirmation", "confirmation.html"],
+       ["confirmation", "Queue status", "confirmation.html"],
       ["settings", "Settings", "settings.html"],
       ["logout", "Log out", "index.html"],
     ];
