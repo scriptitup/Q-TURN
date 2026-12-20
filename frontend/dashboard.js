@@ -18,7 +18,14 @@ async function requireSession() {
 }
 
 async function loadQueue() {
-  const id = queueId();
+  let id = queueId();
+  if (!id) {
+    try {
+      const mine = await QTURN_API.request("/queues/mine");
+      id = mine.queues?.[0]?.id;
+      if (id) saveQueue(id);
+    } catch (error) { setStatus(error.message, "bad"); }
+  }
   if (!id) { renderEntries(null); return; }
   try {
     const data = await QTURN_API.request(`/queues/${encodeURIComponent(id)}/entries`);
@@ -34,6 +41,10 @@ function renderEntries(data) {
   if (!data) { body.innerHTML = '<tr><td colspan="4" class="empty">No queue yet. Select New queue to create one.</td></tr>'; return; }
   const q = data.queue;
   const heading = document.querySelector("#queues h2"); if (heading) heading.textContent = `${q.name} · ${q.service_name}`;
+  $("share-panel")?.removeAttribute("hidden");
+  $("queue-share-id").textContent = q.id;
+  $("student-join-link").href = `join.html?queue=${encodeURIComponent(q.id)}`;
+  $("call-next").disabled = !entries.some((entry) => entry.status === "waiting");
   body.innerHTML = entries.length ? entries.map((entry) => `<tr><td>#${entry.queue_number}</td><td class="num"><span class="pill ${entry.status === "offered" ? "paused" : ""}">${esc(entry.status)}</span></td><td>${esc(entry.user_id.slice(0, 8))}…</td><td class="num"><button class="btn ghost" type="button" data-call="${entry.id}" ${entry.status !== "waiting" ? "disabled" : ""}>Call</button></td></tr>`).join("") : '<tr><td colspan="4" class="empty">No students have joined this queue yet.</td></tr>';
 }
 
@@ -44,7 +55,7 @@ async function createQueue() {
     const org = await QTURN_API.request("/organizations", { method: "POST", body: JSON.stringify({ name: "College Fee Office" }) });
     const created = await QTURN_API.request("/queues", { method: "POST", body: JSON.stringify({ organization_id: org.organization.id, name: name.trim(), service_name: service.trim(), slot_minutes: 10 }) });
     await QTURN_API.request(`/queues/${created.queue.id}`, { method: "PATCH", body: JSON.stringify({ status: "open" }) });
-    saveQueue(created.queue.id); setStatus("Queue created and open", "ok"); await loadQueue();
+    saveQueue(created.queue.id); setStatus("Queue created and open. Share the queue ID below.", "ok"); await loadQueue();
   } catch (error) { setStatus(error.message, "bad"); }
 }
 
@@ -58,6 +69,13 @@ document.addEventListener("DOMContentLoaded", async () => {
   document.querySelector(".theme")?.addEventListener("click", (event) => { const button = event.target.closest("button[data-theme]"); if (button) chooseTheme(button.dataset.theme); });
   $("range")?.addEventListener("change", loadQueue);
   $("new-queue")?.addEventListener("click", createQueue);
+  $("call-next")?.addEventListener("click", () => callStudent());
+  $("copy-queue-id")?.addEventListener("click", async () => {
+    const id = queueId();
+    if (!id) return;
+    try { await navigator.clipboard.writeText(id); setStatus("Queue ID copied", "ok"); }
+    catch { setStatus("Copy failed. Select the queue ID manually.", "bad"); }
+  });
   $("rows")?.addEventListener("click", (event) => { const button = event.target.closest("[data-call]"); if (button) callStudent(button.dataset.call); });
   await requireSession(); if (await QTURN_API.session()) await loadQueue();
 });

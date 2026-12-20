@@ -31,6 +31,21 @@ function asPositiveInt(v, fallback) {
 export async function createOrganization(request, env) {
   const auth = await requireAuth(request, env);
   if (auth.response) return auth.response;
+  const existing = await env.DB.prepare(
+    `SELECT o.id, o.name, m.role
+     FROM organizations o
+     JOIN organization_members m ON m.organization_id = o.id
+     WHERE m.user_id = ?
+     ORDER BY o.created_at ASC LIMIT 1`
+  ).bind(auth.user.id).first();
+  if (existing) {
+    return json({
+      ok: true,
+      organization: { id: existing.id, name: existing.name },
+      membership: { organization_id: existing.id, user_id: auth.user.id, role: existing.role },
+      existing: true,
+    });
+  }
   const body = await readJson(request);
   const name = asNonEmptyString(body?.name);
   if (!name) return errorJson(400, "bad_request", "name is required.");
@@ -50,6 +65,21 @@ export async function createOrganization(request, env) {
     organization: { id: orgId, name, created_at: createdAt },
     membership: { organization_id: orgId, user_id: auth.user.id, role: "admin" },
   }, 201);
+}
+
+export async function listMyQueues(request, env) {
+  const auth = await requireAuth(request, env);
+  if (auth.response) return auth.response;
+  const queues = await env.DB.prepare(
+    `SELECT q.id, q.organization_id, q.name, q.service_name, q.status, q.slot_minutes, q.created_at,
+            o.name AS organization_name
+     FROM queues q
+     JOIN organizations o ON o.id = q.organization_id
+     JOIN organization_members m ON m.organization_id = q.organization_id
+     WHERE m.user_id = ?
+     ORDER BY CASE q.status WHEN 'open' THEN 0 WHEN 'paused' THEN 1 ELSE 2 END, q.created_at DESC`
+  ).bind(auth.user.id).all();
+  return json({ ok: true, queues: queues.results || [] });
 }
 
 export async function createQueue(request, env) {
