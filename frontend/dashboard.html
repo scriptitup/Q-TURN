@@ -86,6 +86,11 @@
         </table>
       </div>
     </section>
+    <section class="panel student-status" id="student-status" hidden aria-labelledby="student-status-title">
+      <div class="panel-head"><div><h2 id="student-status-title">Your queue</h2><p id="student-status-name"></p></div><a class="btn ghost" href="join.html">Check queue</a></div>
+      <div class="student-status-grid"><div><span>Token</span><strong id="student-token">–</strong></div><div><span>Status</span><strong id="student-state">–</strong></div><div><span>People waiting</span><strong id="student-waiting">0</strong></div></div>
+      <p id="student-status-message" class="dashboard-status" role="status"></p>
+    </section>
     <section class="panel share-panel" id="share-panel" hidden aria-labelledby="share-title">
       <div><h2 id="share-title">Share this queue</h2><p>Send this ID to students so they can join from <strong>Join a queue</strong>.</p></div>
       <div class="share-row"><code id="queue-share-id"></code><button class="btn ghost" id="copy-queue-id" type="button">Copy queue ID</button><button class="btn ghost" id="open-queue" type="button" hidden>Open queue</button><a class="btn" id="student-join-link" href="join.html">Open student join</a><button class="btn danger" id="delete-queue" type="button">Delete queue</button></div>

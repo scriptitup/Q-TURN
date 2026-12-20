@@ -33,6 +33,23 @@ async function loadQueue() {
   } catch (error) { setStatus(error.message, "bad"); renderEntries(null); }
 }
 
+async function loadStudentStatus() {
+  const id = localStorage.getItem("qturn-student-queue-id");
+  if (!id) return;
+  try {
+    const data = await QTURN_API.request(`/queues/${encodeURIComponent(id)}/status`);
+    const { queue, entry } = data;
+    $("student-status").hidden = false;
+    $("student-status-name").textContent = `${queue.name} · ${queue.service_name}`;
+    $("student-token").textContent = `#${entry.queue_number}`;
+    $("student-state").textContent = entry.status === "booked" ? "Your turn" : "Waiting";
+    $("student-waiting").textContent = fmt(queue.waiting_count);
+    $("student-status-message").textContent = entry.status === "booked" ? "The host has called you." : "The host will call the next person from the dashboard.";
+  } catch (error) {
+    if (/not found/i.test(error.message || "")) localStorage.removeItem("qturn-student-queue-id");
+  }
+}
+
 function renderEntries(data) {
   const entries = data?.entries || [];
   const counts = Object.fromEntries((data?.counts || []).map((x) => [x.status, x.count]));
@@ -92,5 +109,5 @@ document.addEventListener("DOMContentLoaded", async () => {
     catch { setStatus("Copy failed. Select the queue ID manually.", "bad"); }
   });
   $("rows")?.addEventListener("click", (event) => { const button = event.target.closest("[data-call]"); if (button) callStudent(button.dataset.call); });
-  await requireSession(); if (await QTURN_API.session()) await loadQueue();
+  await requireSession(); if (await QTURN_API.session()) { await loadQueue(); await loadStudentStatus(); }
 });
