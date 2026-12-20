@@ -91,6 +91,51 @@ try {
   for (const r of ["customer","host"]) state[r] = {...state[r], ...(saved[r] || {})};
 } catch {}
 
+async function loadAccountDetails(){
+  const nameEl = $("account-name");
+  const emailEl = $("account-email");
+  const messageEl = $("account-message");
+
+  try {
+    const session = await window.QTURN_API.session();
+    const user = session && session.user;
+    if (!user){
+      nameEl.textContent = "Not signed in";
+      emailEl.textContent = "Not signed in";
+      messageEl.textContent = "Sign in to view your account details.";
+      return;
+    }
+
+    const metadata = user.user_metadata || {};
+    const authName = [metadata.full_name, metadata.name]
+      .find(value => typeof value === "string" && value.trim())?.trim();
+    const savedName = typeof state.customer.name === "string" ? state.customer.name.trim() : "";
+    const name = authName || savedName;
+    const email = typeof user.email === "string" && user.email.trim()
+      ? user.email.trim()
+      : state.customer.email;
+
+    nameEl.textContent = name || "Name not set";
+    emailEl.textContent = email || "Email not available";
+    messageEl.textContent = "These details come from your signed-in account.";
+
+    if (!dirty){
+      if (name) state.customer.name = name;
+      if (email) state.customer.email = email;
+      if (role === "customer"){
+        const nameInput = document.querySelector('.row[data-key="name"] input');
+        const emailInput = document.querySelector('.row[data-key="email"] input');
+        if (nameInput) nameInput.value = state.customer.name;
+        if (emailInput) emailInput.value = state.customer.email;
+      }
+    }
+  } catch (error) {
+    nameEl.textContent = "Unavailable";
+    emailEl.textContent = "Unavailable";
+    messageEl.textContent = error instanceof Error ? error.message : "Could not load account details.";
+  }
+}
+
 /* ---- DOM helper (text is always set as text, never as HTML) ---- */
 function h(tag, props = {}, ...kids){
   const e = document.createElement(tag);
@@ -213,5 +258,5 @@ document.addEventListener("DOMContentLoaded", () => {
   $("reset").addEventListener("click", resetDefaults);
   document.querySelectorAll(".theme button").forEach(b => b.addEventListener("click", () => setTheme(b.dataset.theme)));
   matchMedia("(prefers-color-scheme: dark)").addEventListener("change", syncThemeUI);
-  renderChrome(); renderForm(); syncThemeUI();
+  renderChrome(); renderForm(); syncThemeUI(); loadAccountDetails();
 });

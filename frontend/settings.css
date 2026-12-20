@@ -70,6 +70,11 @@ aside{background:var(--side);border-right:1px solid var(--divider);padding:22px 
 .panel{background:var(--card);border:1px solid var(--divider);border-radius:16px;margin-top:18px;padding:20px;max-width:820px}
 .panel h2{font-size:1.02rem;font-weight:700}
 .panel>p{margin-top:3px;color:var(--muted);font-size:.82rem}
+.account-panel{margin-top:20px}
+.account-message{margin-top:4px;color:var(--muted);font-size:.82rem}
+.account-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:16px}
+.account-grid dt{color:var(--muted);font-size:.78rem}
+.account-grid dd{margin-top:4px;font-size:.92rem;font-weight:600;overflow-wrap:anywhere}
 .rows{margin-top:6px}
 .row{display:grid;grid-template-columns:1fr minmax(160px,300px);gap:6px 18px;align-items:center;padding:14px 0;border-bottom:1px solid var(--divider)}
 .row:last-child{border-bottom:0;padding-bottom:2px}
@@ -118,5 +123,6 @@ textarea{resize:vertical;min-height:110px;line-height:1.45}
   .savebar{left:0}
   .row{grid-template-columns:1fr}
   .switch,.seg{justify-self:start}
+  .account-grid{grid-template-columns:1fr}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
