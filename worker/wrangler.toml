@@ -1,4 +1,4 @@
-name = "fee-queue-manager"
+name = "q-turn"
 main = "src/index.js"
 compatibility_date = "2026-12-20"
 
@@ -14,7 +14,11 @@ database_id = "00000000-0000-0000-0000-000000000000"
 migrations_dir = "migrations"
 
 [env.production]
-name = "fee-queue-manager"
+name = "q-turn"
+
+[env.production.vars]
+SUPABASE_URL = "https://fdsooglrcygzxjocnqtv.supabase.co"
+SUPABASE_JWT_AUD = "authenticated"
 
 [env.production.triggers]
 crons = ["* * * * *"]
@@ -22,5 +26,5 @@ crons = ["* * * * *"]
 [[env.production.d1_databases]]
 binding = "DB"
 database_name = "fee-queue-db-prod"
-database_id = "REPLACE_WITH_PROD_D1_DATABASE_ID"
+database_id = "550ead2e-cf81-4b58-b8c5-46f41ecf9e83"
 migrations_dir = "migrations"

@@ -1,0 +1,9 @@
+
+.login-shell { min-height:100vh; padding:34px 7vw; background:var(--bg,#f6f3ec); color:var(--ink,#15312d); }
+.login-shell .brand { color:var(--ink,#15312d); font-weight:700; text-decoration:none; font-size:18px; }
+.login-card { width:min(440px,100%); margin:12vh auto 0; padding:42px; background:rgba(255,255,255,.65); border:1px solid rgba(21,49,45,.14); border-radius:6px; box-shadow:0 20px 60px rgba(20,59,52,.10); }
+/* index.css gives every main element a two-column landing-page grid. The
+   sign-in card must remain a single, readable form. */
+.login-shell > main.login-card { display:block; min-height:0; grid-template-columns:none; align-items:initial; gap:0; flex:none; }
+.eyebrow { color:#6e827a; font-size:11px; font-weight:700; letter-spacing:.14em; }.login-card h1 { margin:10px 0; font-family:Georgia,serif; font-size:48px; font-weight:500; letter-spacing:-.05em; }.login-card > p:not(.eyebrow) { color:#6b7770; margin-bottom:30px; }
+.login-card label { display:block; margin:16px 0; color:#6b7770; font-size:13px; font-weight:600; }.login-card input { display:block; width:100%; margin-top:7px; padding:13px; border:1px solid #d7ddd5; border-radius:3px; background:#fff; color:#15312d; }.login-card input::placeholder { color:#526267; opacity:1; }.login-card input:focus { outline:2px solid #e78b53; outline-offset:1px; }.login-card .btn { width:100%; margin-top:10px; }.switch { display:block; margin:18px auto 0; border:0; background:none; color:#153b34; font-weight:700; cursor:pointer; }.login-card #message { min-height:22px; color:#a34d35; font-size:13px; }

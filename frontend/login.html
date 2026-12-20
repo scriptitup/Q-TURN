@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Sign in – Q-Turn</title>
+  <link rel="stylesheet" href="index.css">
+  <link rel="stylesheet" href="login.css">
+</head>
+<body>
+  <div class="login-shell">
+    <a class="brand" href="index.html" aria-label="Q-Turn home"><span>Q-Turn</span></a>
+    <main class="login-card">
+      <p class="eyebrow">Q-TURN ACCESS</p><h1 id="title">Sign in</h1>
+      <p id="subtitle">Join a queue or manage your fee counter.</p>
+      <form id="login-form">
+        <label>Email<input id="email" type="email" required autocomplete="email" placeholder="you@college.edu"></label>
+        <label>Password<input id="password" type="password" required minlength="6" autocomplete="current-password" placeholder="At least 6 characters"></label>
+        <button class="btn lg" type="submit" id="submit">Sign in</button>
+        <button class="switch" type="button" id="switch">New here? Create an account</button>
+        <p id="message" role="alert"></p>
+      </form>
+    </main>
+  </div>
+  <script src="config.js"></script><script src="api.js"></script><script src="login.js"></script>
+</body>
+</html>

@@ -64,6 +64,22 @@ OpenCode was used during development.
 
 ## How it works
 
+### Main user flow
+
+```mermaid
+flowchart TD
+    O[Organizer signs up] --> OC[Creates organization]
+    OC --> Q[Creates queue]
+    Q --> L[Shares the queue joining link]
+
+    S[Student signs up] --> J[Joins queue]
+    L --> J
+    J --> N[Gets a queue number]
+```
+
+- **Organizer:** sign up → create organization → create queue
+- **Student:** sign up → join the queue → receive queue status and queue number
+
 ```
 Student browser (Vercel, HTML/CSS/JS)
    |  Supabase sign-in -> access token
@@ -127,12 +143,14 @@ local testing only and must not be enabled in production.
 
 ## Demo flow
 
-1. Open the live link and sign in as a student.
-2. Join the queue and allow notifications.
-3. As admin, use the demo trigger to start offers.
-4. Receive the offer, then approve or decline.
-5. Watch the queue update and the next student get the offer.
-6. Ask the FAQ assistant a fee-process question.
+1. An organizer signs up and creates an organization.
+2. The organizer creates a queue and shares its joining link.
+3. A student signs up and joins the queue.
+4. The student receives a queue number and allows notifications.
+5. As the organizer, use the demo trigger to start offers.
+6. The student receives the offer, then approves or declines.
+7. The queue updates and offers the next student if needed.
+8. Ask the FAQ assistant a fee-process question.
 
 ## Known limitations
 

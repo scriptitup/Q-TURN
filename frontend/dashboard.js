@@ -1,82 +1,63 @@
-/* Q-Turn dashboard script */
-
-/* ---- Theme (runs immediately so the page never flashes the wrong colours) ---- */
+/* Q-Turn organizer dashboard: existing visual design backed by the Worker API. */
 const THEME_KEY = "qturn-theme";
 const root = document.documentElement;
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>\"]/g, (c) => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", "\"":"&quot;" }[c]));
+const savedTheme = () => { try { const t = localStorage.getItem(THEME_KEY); return t === "light" || t === "dark" ? t : null; } catch { return null; } };
+const currentTheme = () => savedTheme() || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+function applyTheme(theme) { root.setAttribute("data-theme", theme); document.querySelectorAll(".theme button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.theme === theme))); }
+function chooseTheme(theme) { try { localStorage.setItem(THEME_KEY, theme); } catch {} applyTheme(theme); }
+function fmt(n) { return Number(n || 0).toLocaleString("en-IN"); }
+function setStatus(text, kind = "") { const el = document.getElementById("dashboard-status"); if (el) { el.textContent = text; el.className = `dashboard-status ${kind}`; } }
+function queueId() { return localStorage.getItem("qturn-admin-queue-id"); }
+function saveQueue(id) { localStorage.setItem("qturn-admin-queue-id", id); }
 
-function savedTheme(){
-  try { const t = localStorage.getItem(THEME_KEY); return t === "light" || t === "dark" ? t : null; }
-  catch { return null; }
+async function requireSession() {
+  try { const session = await QTURN_API.session(); if (!session) location.href = "login.html?next=dashboard.html"; return session; }
+  catch { location.href = "login.html?next=dashboard.html"; }
 }
-function currentTheme(){
-  return savedTheme() || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
-}
-function applyTheme(t){
-  root.setAttribute("data-theme", t);
-  document.querySelectorAll(".theme button").forEach(b =>
-    b.setAttribute("aria-pressed", String(b.dataset.theme === t)));
-}
-function chooseTheme(t){
-  try { localStorage.setItem(THEME_KEY, t); } catch {}
-  applyTheme(t);
-}
-if (savedTheme()) root.setAttribute("data-theme", savedTheme());
 
-/* ---- Sample data. Replace with real API calls. ---- */
-const QUEUES = [
-  {name:"General Enquiries", wait:24, status:"active"},
-  {name:"Customer Support",  wait:32, status:"active"},
-  {name:"Consultation",      wait:30, status:"active"}
-];
-const DATA = {
-  today: {total:1240,  wait:86, offers:324,  appr:238},
-  week:  {total:7820,  wait:86, offers:2104, appr:1688},
-  month: {total:31560, wait:86, offers:8890, appr:7412}
-};
+async function loadQueue() {
+  const id = queueId();
+  if (!id) { renderEntries(null); return; }
+  try {
+    const data = await QTURN_API.request(`/queues/${encodeURIComponent(id)}/entries`);
+    renderEntries(data);
+  } catch (error) { setStatus(error.message, "bad"); renderEntries(null); }
+}
 
-const fmt = n => n.toLocaleString("en-IN");
-const $ = id => document.getElementById(id);
-const esc = s => s.replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-
-function render(key){
-  const d = DATA[key];
-  $("s-total").textContent  = fmt(d.total);
-  $("s-wait").textContent   = fmt(d.wait);
-  $("s-offers").textContent = fmt(d.offers);
-  $("s-appr").textContent   = fmt(d.appr);
+function renderEntries(data) {
+  const entries = data?.entries || [];
+  const counts = Object.fromEntries((data?.counts || []).map((x) => [x.status, x.count]));
+  $("s-total").textContent = fmt(entries.length); $("s-wait").textContent = fmt(counts.waiting); $("s-offers").textContent = fmt(counts.offered); $("s-appr").textContent = fmt(counts.booked);
   const body = $("rows");
-  if (!QUEUES.length){
-    body.innerHTML = '<tr><td colspan="4" class="empty">No active queues. Select New queue to create one.</td></tr>';
-    return;
-  }
-  body.innerHTML = QUEUES.map(q =>
-    '<tr><td>' + esc(q.name) + '</td><td class="num">' + q.wait + '</td>' +
-    '<td><span class="pill ' + (q.status === "paused" ? "paused" : "") + '">' +
-    (q.status === "paused" ? "Paused" : "Active") + '</span></td>' +
-    '<td class="num"><a class="btn ghost" href="offers.html" aria-label="View ' + esc(q.name) + ' offer">View</a></td></tr>'
-  ).join("");
+  if (!data) { body.innerHTML = '<tr><td colspan="4" class="empty">No queue yet. Select New queue to create one.</td></tr>'; return; }
+  const q = data.queue;
+  const heading = document.querySelector("#queues h2"); if (heading) heading.textContent = `${q.name} · ${q.service_name}`;
+  body.innerHTML = entries.length ? entries.map((entry) => `<tr><td>#${entry.queue_number}</td><td class="num"><span class="pill ${entry.status === "offered" ? "paused" : ""}">${esc(entry.status)}</span></td><td>${esc(entry.user_id.slice(0, 8))}…</td><td class="num"><button class="btn ghost" type="button" data-call="${entry.id}" ${entry.status !== "waiting" ? "disabled" : ""}>Call</button></td></tr>`).join("") : '<tr><td colspan="4" class="empty">No students have joined this queue yet.</td></tr>';
 }
 
-document.addEventListener("DOMContentLoaded", () => {
+async function createQueue() {
+  const name = prompt("Queue name", "Fee Counter"); if (!name?.trim()) return;
+  const service = prompt("Service name", "Fee Payment"); if (!service?.trim()) return;
+  try {
+    const org = await QTURN_API.request("/organizations", { method: "POST", body: JSON.stringify({ name: "College Fee Office" }) });
+    const created = await QTURN_API.request("/queues", { method: "POST", body: JSON.stringify({ organization_id: org.organization.id, name: name.trim(), service_name: service.trim(), slot_minutes: 10 }) });
+    await QTURN_API.request(`/queues/${created.queue.id}`, { method: "PATCH", body: JSON.stringify({ status: "open" }) });
+    saveQueue(created.queue.id); setStatus("Queue created and open", "ok"); await loadQueue();
+  } catch (error) { setStatus(error.message, "bad"); }
+}
+
+async function callStudent(entryId) {
+  try { await QTURN_API.request(`/queues/${queueId()}/offer-next`, { method: "POST" }); setStatus("Next student called", "ok"); await loadQueue(); }
+  catch (error) { setStatus(error.message, "bad"); }
+}
+
+document.addEventListener("DOMContentLoaded", async () => {
   applyTheme(currentTheme());
-
-  document.querySelector(".theme").addEventListener("click", e => {
-    const b = e.target.closest("button[data-theme]");
-    if (b) chooseTheme(b.dataset.theme);
-  });
-  /* If no saved choice, follow OS changes live */
-  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
-    if (!savedTheme()) applyTheme(currentTheme());
-  });
-
-  $("range").addEventListener("change", e => render(e.target.value));
-
-  $("new-queue").addEventListener("click", () => {
-    const name = prompt("Queue name (example: Billing counter)");
-    if (!name || !name.trim()) return;
-    QUEUES.push({name:name.trim(), wait:0, status:"active"});
-    render($("range").value);
-  });
-
-  render("today");
+  document.querySelector(".theme")?.addEventListener("click", (event) => { const button = event.target.closest("button[data-theme]"); if (button) chooseTheme(button.dataset.theme); });
+  $("range")?.addEventListener("change", loadQueue);
+  $("new-queue")?.addEventListener("click", createQueue);
+  $("rows")?.addEventListener("click", (event) => { const button = event.target.closest("[data-call]"); if (button) callStudent(button.dataset.call); });
+  await requireSession(); if (await QTURN_API.session()) await loadQueue();
 });
