@@ -1,0 +1,18 @@
+{
+  "name": "fee-queue-manager-worker",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "dev:remote": "wrangler dev --remote",
+    "deploy": "wrangler deploy",
+    "deploy:production": "wrangler deploy --env production",
+    "db:migrate:local": "wrangler d1 migrations apply fee-queue-db-dev --local",
+    "db:migrate:prod": "wrangler d1 migrations apply fee-queue-db-prod --env production --remote",
+    "health:local": "node scripts/health-local.mjs"
+  },
+  "devDependencies": {
+    "wrangler": "^4.54.0"
+  }
+}

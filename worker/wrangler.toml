@@ -1,0 +1,26 @@
+name = "fee-queue-manager"
+main = "src/index.js"
+compatibility_date = "2026-12-20"
+
+# Cron: expire pending offers and advance queue (runs every minute; adjust as needed).
+[triggers]
+crons = ["* * * * *"]
+
+# Default (local/dev) D1 binding. Replace database_id with real ID for remote dev.
+[[d1_databases]]
+binding = "DB"
+database_name = "fee-queue-db-dev"
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "migrations"
+
+[env.production]
+name = "fee-queue-manager"
+
+[env.production.triggers]
+crons = ["* * * * *"]
+
+[[env.production.d1_databases]]
+binding = "DB"
+database_name = "fee-queue-db-prod"
+database_id = "REPLACE_WITH_PROD_D1_DATABASE_ID"
+migrations_dir = "migrations"
