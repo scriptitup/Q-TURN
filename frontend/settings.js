@@ -66,7 +66,7 @@ const SECTIONS = {
   ]
 };
 
-const MENU = [["Dashboard","dashboard.html","grid"],["Queues","#","people"],["Offers","#","mail"],["Settings","settings.html","gear"],["Log out","#","logout"]];
+const MENU = [["Dashboard","dashboard.html","grid"],["Queues","dashboard.html#queues","people"],["Offers","offers.html","mail"],["Settings","settings.html","gear"],["Log out","index.html","logout"]];
 const COPY = {
   host: "Control how your queues run and how people reach you.",
   customer: "Control how you join queues and get notified."
