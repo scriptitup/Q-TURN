@@ -59,6 +59,5 @@ document.addEventListener("DOMContentLoaded", async () => {
   $("range")?.addEventListener("change", loadQueue);
   $("new-queue")?.addEventListener("click", createQueue);
   $("rows")?.addEventListener("click", (event) => { const button = event.target.closest("[data-call]"); if (button) callStudent(button.dataset.call); });
-  document.querySelectorAll('a[href="index.html"]').forEach((link) => link.addEventListener("click", async (event) => { if (link.textContent.trim() === "Log out") { event.preventDefault(); await QTURN_API.signOut(); location.href = "index.html"; } }));
   await requireSession(); if (await QTURN_API.session()) await loadQueue();
 });

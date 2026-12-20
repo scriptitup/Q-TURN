@@ -15,5 +15,5 @@
     } catch (error) { showError(error.message); }
   }
   async function respond(action) { if (!offerId) return; try { await QTURN_API.request(`/offers/${offerId}/${action}`, { method: "POST" }); await load(); } catch (error) { showError(error.message); } }
-  document.addEventListener("DOMContentLoaded", () => { $("approve").addEventListener("click", () => respond("approve")); $("decline").addEventListener("click", () => respond("decline")); $("logout-link").addEventListener("click", async (e) => { e.preventDefault(); await QTURN_API.signOut(); location.href = "index.html"; }); load(); });
+  document.addEventListener("DOMContentLoaded", () => { $("approve").addEventListener("click", () => respond("approve")); $("decline").addEventListener("click", () => respond("decline")); load(); });
 })();
