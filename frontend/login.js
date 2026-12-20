@@ -1,4 +1,8 @@
 (() => {
+  try {
+    const saved = localStorage.getItem("qturn-theme");
+    if (saved === "light" || saved === "dark") document.documentElement.setAttribute("data-theme", saved);
+  } catch {}
   let signup = false;
   const $ = (id) => document.getElementById(id);
   const message = (text, ok = false) => { $("message").textContent = text; $("message").style.color = ok ? "#39715d" : "#a34d35"; };
