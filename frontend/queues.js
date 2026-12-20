@@ -28,16 +28,14 @@
         const people = article.querySelector(".queue-people");
         people.replaceChildren();
         let myToken = null;
-        if (localStorage.getItem("qturn-student-queue-id") === queue.id) {
-          try {
-            const mine = await QTURN_API.request(`/queues/${encodeURIComponent(queue.id)}/status`);
-            myToken = Number(mine.entry?.queue_number);
-            const ahead = Math.max(0, myToken - 1);
-            const you = article.querySelector(".queue-you");
-            you.textContent = `Your token: #${myToken} · ${ahead} ${ahead === 1 ? "person" : "people"} ahead`;
-            you.hidden = false;
-          } catch {}
-        }
+        try {
+          const mine = await QTURN_API.request(`/queues/${encodeURIComponent(queue.id)}/status`);
+          myToken = Number(mine.entry?.queue_number);
+          const ahead = Math.max(0, myToken - 1);
+          const you = article.querySelector(".queue-you");
+          you.textContent = `Your token: #${myToken} · ${ahead} ${ahead === 1 ? "person" : "people"} ahead`;
+          you.hidden = false;
+        } catch {}
         if (!data.entries?.length) people.innerHTML = '<span class="queue-empty">No one has joined yet.</span>';
         else data.entries.forEach(entry => {
           const row = document.createElement("div"); row.className = "queue-person";
