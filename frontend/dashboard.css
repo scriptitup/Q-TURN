@@ -91,6 +91,7 @@ aside{
 .btn:hover{background:var(--teal-soft)}
 .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--divider);padding:6px 14px}
 .btn.ghost:hover{background:var(--pill-bg)}
+.btn.danger{background:#b94f42}.btn.danger:hover{background:#943b32}
 a.btn{text-decoration:none}
 .table-wrap{overflow-x:auto}
 table{width:100%;border-collapse:collapse;font-size:.86rem;min-width:520px}

@@ -11,6 +11,7 @@ import {
   listMyQueues,
   createQueue,
   updateQueue,
+  deleteQueue,
   getQueue,
   joinQueue,
   getMyQueueStatus,
@@ -111,6 +112,7 @@ export default {
         if ((m = match(pathname, "/queues/:queueId"))) {
           if (method === "GET") res = await getQueue(request, env, m.queueId);
           else if (method === "PATCH") res = await updateQueue(request, env, m.queueId);
+          else if (method === "DELETE") res = await deleteQueue(request, env, m.queueId);
         }
         if (!res && (m = match(pathname, "/queues/:queueId/join")) && method === "POST") {
           res = await joinQueue(request, env, m.queueId);

@@ -74,6 +74,17 @@ document.addEventListener("DOMContentLoaded", async () => {
     try { await QTURN_API.request(`/queues/${encodeURIComponent(queueId())}`, { method: "PATCH", body: JSON.stringify({ status: "open" }) }); setStatus("Queue is open", "ok"); await loadQueue(); }
     catch (error) { setStatus(error.message, "bad"); }
   });
+  $("delete-queue")?.addEventListener("click", async () => {
+    const id = queueId();
+    if (!id || !confirm("Delete this queue and all of its entries? This cannot be undone.")) return;
+    try {
+      await QTURN_API.request(`/queues/${encodeURIComponent(id)}`, { method: "DELETE" });
+      localStorage.removeItem("qturn-admin-queue-id");
+      $("share-panel").hidden = true;
+      setStatus("Queue deleted", "ok");
+      renderEntries(null);
+    } catch (error) { setStatus(error.message, "bad"); }
+  });
   $("copy-queue-id")?.addEventListener("click", async () => {
     const id = queueId();
     if (!id) return;

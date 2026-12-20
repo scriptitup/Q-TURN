@@ -148,6 +148,26 @@ export async function updateQueue(request, env, queueId) {
   return json({ ok: true, queue: { ...queue, status } });
 }
 
+export async function deleteQueue(request, env, queueId) {
+  const auth = await requireAuth(request, env);
+  if (auth.response) return auth.response;
+  const queue = await env.DB.prepare("SELECT id, organization_id FROM queues WHERE id = ?").bind(queueId).first();
+  if (!queue) return errorJson(404, "not_found", "Queue not found.");
+  const roleCheck = await requireOrgRole(env, queue.organization_id, auth.user.id, ["admin"]);
+  if (roleCheck.response) return roleCheck.response;
+
+  const entries = await env.DB.prepare("SELECT id FROM queue_entries WHERE queue_id = ?").bind(queueId).all();
+  const statements = [];
+  for (const entry of entries.results || []) {
+    statements.push(env.DB.prepare("DELETE FROM appointments WHERE queue_entry_id = ?").bind(entry.id));
+    statements.push(env.DB.prepare("DELETE FROM offers WHERE queue_entry_id = ?").bind(entry.id));
+  }
+  statements.push(env.DB.prepare("DELETE FROM queue_entries WHERE queue_id = ?").bind(queueId));
+  statements.push(env.DB.prepare("DELETE FROM queues WHERE id = ?").bind(queueId));
+  for (let i = 0; i < statements.length; i += 50) await env.DB.batch(statements.slice(i, i + 50));
+  return json({ ok: true, queue_id: queueId, deleted: true });
+}
+
 export async function getQueue(request, env, queueId) {
   const queue = await env.DB.prepare(
     `SELECT q.id, q.organization_id, q.name, q.service_name, q.status, q.slot_minutes, q.created_at,
