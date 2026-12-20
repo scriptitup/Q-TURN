@@ -119,6 +119,11 @@ aside{
 :root:not([data-theme="dark"]) .theme-toggle .sun,
 :root[data-theme="dark"] .theme-toggle .moon{background:var(--teal);color:#fff}
 .theme-toggle:focus-visible{outline:3px solid var(--teal-soft);outline-offset:3px}
+.theme{display:inline-flex;background:var(--card);border:1px solid var(--divider);border-radius:999px;padding:3px;gap:2px}
+.theme button{width:40px;height:40px;border:0;border-radius:999px;background:transparent;color:var(--muted);display:grid;place-items:center;cursor:pointer;transition:background .15s,color .15s}
+.theme button svg{width:18px;height:18px}
+.theme button:hover{color:var(--ink)}
+.theme button[aria-pressed="true"]{background:var(--teal);color:#fff}
 
 /* offer */
 main{position:relative;z-index:1;flex:1;display:grid;place-items:center;padding:24px 0}

@@ -1,4 +1,24 @@
 (() => {
+  const THEME_KEY = "qturn-theme";
+  const root = document.documentElement;
+  const savedTheme = () => {
+    try {
+      const theme = localStorage.getItem(THEME_KEY);
+      return theme === "light" || theme === "dark" ? theme : null;
+    } catch { return null; }
+  };
+  const currentTheme = () => savedTheme() || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+  function applyTheme(theme) {
+    root.setAttribute("data-theme", theme);
+    document.querySelectorAll(".theme button").forEach((button) => {
+      button.setAttribute("aria-pressed", String(button.dataset.theme === theme));
+    });
+  }
+  function chooseTheme(theme) {
+    try { localStorage.setItem(THEME_KEY, theme); } catch {}
+    applyTheme(theme);
+  }
+
   const $ = (id) => document.getElementById(id);
   let offerId = null; let timer = null;
   const queueId = () => localStorage.getItem("qturn-student-queue-id") || localStorage.getItem("qturn-admin-queue-id");
@@ -15,5 +35,14 @@
     } catch (error) { showError(error.message); }
   }
   async function respond(action) { if (!offerId) return; try { await QTURN_API.request(`/offers/${offerId}/${action}`, { method: "POST" }); await load(); } catch (error) { showError(error.message); } }
-  document.addEventListener("DOMContentLoaded", () => { $("approve").addEventListener("click", () => respond("approve")); $("decline").addEventListener("click", () => respond("decline")); load(); });
+  document.addEventListener("DOMContentLoaded", () => {
+    applyTheme(currentTheme());
+    document.querySelector(".theme")?.addEventListener("click", (event) => {
+      const button = event.target.closest("button[data-theme]");
+      if (button) chooseTheme(button.dataset.theme);
+    });
+    $("approve").addEventListener("click", () => respond("approve"));
+    $("decline").addEventListener("click", () => respond("decline"));
+    load();
+  });
 })();
