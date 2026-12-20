@@ -70,7 +70,14 @@ function renderEntries(data) {
   $("student-join-link").href = `join.html?queue=${encodeURIComponent(q.id)}`;
   $("open-queue").hidden = q.status === "open";
   $("call-next").disabled = !entries.some((entry) => entry.status === "waiting") || entries.some((entry) => entry.status === "offered");
-  body.innerHTML = entries.length ? entries.map((entry) => `<tr><td>#${entry.queue_number}</td><td class="num"><span class="pill ${entry.status === "offered" ? "paused" : ""}">${esc(entry.status)}</span></td><td>${esc(entry.user_id.slice(0, 8))}…</td><td class="num"><button class="btn ghost" type="button" data-call="${entry.id}" ${entry.status !== "waiting" ? "disabled" : ""}>Call</button></td></tr>`).join("") : '<tr><td colspan="4" class="empty">No students have joined this queue yet.</td></tr>';
+  body.innerHTML = entries.length ? entries.map((entry) => {
+    const actions = entry.status === "waiting"
+      ? `<button class="btn ghost" type="button" data-call="${entry.id}">Call</button>`
+      : entry.status === "offered" && entry.latest_offer_id
+        ? `<button class="btn ghost" type="button" data-approve="${entry.latest_offer_id}">Approve</button><button class="btn danger" type="button" data-decline="${entry.latest_offer_id}">Decline</button>`
+        : "";
+    return `<tr><td>#${entry.queue_number}</td><td class="num"><span class="pill ${entry.status === "offered" ? "paused" : ""}">${esc(entry.status)}</span></td><td>${esc(entry.user_id.slice(0, 8))}…</td><td class="num">${actions}</td></tr>`;
+  }).join("") : '<tr><td colspan="4" class="empty">No students have joined this queue yet.</td></tr>';
 }
 
 async function createQueue() {
@@ -118,5 +125,12 @@ document.addEventListener("DOMContentLoaded", async () => {
     catch { setStatus("Copy failed. Select the queue ID manually.", "bad"); }
   });
   $("rows")?.addEventListener("click", (event) => { const button = event.target.closest("[data-call]"); if (button) callStudent(button.dataset.call); });
+  $("rows")?.addEventListener("click", async (event) => {
+    const button = event.target.closest("[data-approve], [data-decline]");
+    if (!button) return;
+    const action = button.dataset.approve ? "approve" : "decline";
+    try { await QTURN_API.request(`/offers/${button.dataset.approve || button.dataset.decline}/${action}`, { method: "POST" }); setStatus(`User ${action}d`, "ok"); await loadQueue(); }
+    catch (error) { setStatus(error.message, "bad"); }
+  });
   await requireSession(); if (await QTURN_API.session()) { await loadQueue(); await loadStudentStatus(); }
 });

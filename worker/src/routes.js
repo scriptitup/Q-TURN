@@ -396,7 +396,11 @@ export async function approveOffer(request, env, offerId) {
 
   let row = await getOfferWithEntry(env, offerId);
   if (!row) return errorJson(404, 'not_found', 'Offer not found.');
-  if (row.user_id !== auth.user.id) return errorJson(403, 'forbidden', 'You do not own this offer.');
+  if (row.user_id !== auth.user.id) {
+    const queue = await env.DB.prepare("SELECT organization_id FROM queues WHERE id=?").bind(row.queue_id).first();
+    const host = queue ? await requireOrgRole(env, queue.organization_id, auth.user.id, ['admin', 'staff']) : { response: errorJson(404, 'not_found', 'Queue not found.') };
+    if (host.response) return errorJson(403, 'forbidden', 'Only the queue host can confirm this user.');
+  }
 
   // Idempotent: if already approved and appointment exists, return success.
   if (row.offer_status === 'approved') {
@@ -477,7 +481,11 @@ export async function declineOffer(request, env, offerId) {
 
   let row = await getOfferWithEntry(env, offerId);
   if (!row) return errorJson(404, 'not_found', 'Offer not found.');
-  if (row.user_id !== auth.user.id) return errorJson(403, 'forbidden', 'You do not own this offer.');
+  if (row.user_id !== auth.user.id) {
+    const queue = await env.DB.prepare("SELECT organization_id FROM queues WHERE id=?").bind(row.queue_id).first();
+    const host = queue ? await requireOrgRole(env, queue.organization_id, auth.user.id, ['admin', 'staff']) : { response: errorJson(404, 'not_found', 'Queue not found.') };
+    if (host.response) return errorJson(403, 'forbidden', 'Only the queue host can decline this user.');
+  }
 
   // Idempotent: already declined.
   if (row.offer_status === 'declined') {
