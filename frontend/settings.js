@@ -66,7 +66,6 @@ const SECTIONS = {
   ]
 };
 
-const MENU = [["Dashboard","dashboard.html","grid"],["Queues","dashboard.html#queues","people"],["Confirmation","confirmation.html","confirm"],["Settings","settings.html","gear"],["Log out","index.html","logout"]];
 const COPY = {
   host: "Control how your queues run and how people reach you.",
   customer: "Control how you join queues and get notified."
@@ -161,12 +160,6 @@ function refreshVisibility(){
 
 /* ---- Menu, header, role tabs ---- */
 function renderChrome(){
-  $("menu").replaceChildren(...MENU.map(([label, href, icon]) => {
-    const a = h("a", {href}); a.innerHTML = ICONS[icon]; a.append(label);
-    if (label === "Settings") a.setAttribute("aria-current", "page");
-    if (label === "Log out") a.setAttribute("data-logout", "");
-    return h("li", {}, a);
-  }));
   $("sub").textContent = COPY[role];
   document.querySelectorAll(".roles button").forEach(b => b.setAttribute("aria-selected", String(b.dataset.role === role)));
 }

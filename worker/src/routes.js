@@ -82,6 +82,16 @@ export async function listMyQueues(request, env) {
   return json({ ok: true, queues: queues.results || [] });
 }
 
+export async function listAvailableQueues(request, env) {
+  const queues = await env.DB.prepare(
+    `SELECT q.id, q.name, q.service_name, q.status, q.slot_minutes, o.name AS organization_name,
+            (SELECT COUNT(*) FROM queue_entries e WHERE e.queue_id = q.id AND e.status = 'waiting') AS waiting_count
+     FROM queues q JOIN organizations o ON o.id = q.organization_id
+     WHERE q.status = 'open' ORDER BY q.created_at DESC`
+  ).all();
+  return json({ ok: true, queues: queues.results || [] });
+}
+
 export async function createQueue(request, env) {
   const auth = await requireAuth(request, env);
   if (auth.response) return auth.response;
