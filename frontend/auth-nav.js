@@ -17,12 +17,11 @@ function renderSharedSidebar() {
   if (menu) {
     const active = currentPage === "settings.html" ? "settings"
       : currentPage === "confirmation.html" ? "confirmation"
-      : currentPage === "queues.html" || currentPage === "join.html"
-        || (currentPage === "dashboard.html" && location.hash === "#queues") ? "queues"
+      : currentPage === "queues.html" || currentPage === "join.html" ? "queues"
         : currentPage === "dashboard.html" ? "dashboard" : "";
     const items = [
       ["dashboard", "Dashboard", "dashboard.html"],
-      ["queues", "Queues", currentPage === "dashboard.html" ? "#queues" : "dashboard.html#queues"],
+      ["queues", "Queues", "queues.html"],
        ["confirmation", "Queue status", "confirmation.html"],
       ["settings", "Settings", "settings.html"],
       ["logout", "Log out", "index.html"],
