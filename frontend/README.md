@@ -1,6 +1,6 @@
 # Q-TURN frontend
 
-This is a dependency-light static frontend for the deployed Worker API.
+This is the existing static Q-TURN frontend connected to the deployed Worker API.
 
 ## Run locally
 
@@ -18,5 +18,6 @@ Deploy the `frontend/` directory as a static site on Vercel or Cloudflare
 Pages. After the final URL is known, set the Worker `CORS_ORIGIN` variable to
 that exact origin, for example `https://q-turn.vercel.app`.
 
-The organizer creates an organization and queue from the organizer desk. The
-student uses the queue ID shown by the organizer to join and receive offers.
+The organizer signs in at `login.html`, creates a queue from `dashboard.html`,
+and calls the next student. A student signs in, opens `join.html`, enters the
+queue ID, and responds to offers in `offers.html`.

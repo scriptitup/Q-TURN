@@ -1,157 +1,32 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Offers - Q-Turn</title>
-<link rel="stylesheet" href="offers.css">
-<script src="offers.js" defer></script>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Offers – Q-Turn</title>
+  <link rel="stylesheet" href="offers.css">
+  <script src="config.js"></script><script src="api.js"></script><script src="offers.js" defer></script>
 </head>
 <body>
-<div class="app">
-  <aside>
-    <a class="brand" href="index.html" aria-label="Q-Turn home">
-      <svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="38" fill="none" stroke="currentColor" stroke-width="15"/><path d="M52 52 L96 70 L82 90 L62 80 L44 94 Z" fill="#2a9d8f"/></svg>
-      <span>Q-Turn</span>
-    </a>
-    <nav class="menu" aria-label="Main navigation">
-      <a href="dashboard.html">Dashboard</a>
-      <a href="dashboard.html#queues">Queues</a>
-      <a href="offers.html" aria-current="page">Offers</a>
-      <a href="settings.html">Settings</a>
-      <a href="index.html">Log out</a>
-    </nav>
-  </aside>
-
-  <main class="content">
-    <header class="top">
-      <div>
-        <h1>Your offer</h1>
-        <p>Review and respond to your current turn.</p>
-      </div>
-      <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Switch theme">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
-      </button>
-    </header>
-
-    <section id="offer" class="offer" data-state="none" aria-live="polite">
-      <div class="offer-head">
-        <span id="badge" class="badge">No offer</span>
-        <div id="icon" class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
-      </div>
-      <h2 id="offer-title">No offer right now</h2>
-      <p id="offer-sub">Stay in the queue. You will be notified when it is your turn.</p>
-
-      <dl id="details" class="details" hidden>
-        <div><dt>Token</dt><dd id="d-token"></dd></div>
-        <div><dt>Date</dt><dd id="d-date"></dd></div>
-        <div><dt>Duration</dt><dd id="d-duration"></dd></div>
-      </dl>
-
-      <div id="actions" class="actions" hidden>
-        <button id="approve" class="btn" type="button">Approve offer</button>
-        <button id="decline" class="btn ghost" type="button">Decline</button>
-      </div>
-      <p id="note" class="note" hidden>Reply before <strong id="countdown">10:00</strong></p>
-      <p id="error" class="error" role="alert" hidden></p>
-    </section>
-  </main>
-</div>
-<title>Your Offer – Q-Turn</title>
-<script>
-  // Set theme before first paint. Light is the default; a saved choice wins.
-  try{ document.documentElement.dataset.theme = localStorage.getItem('qturn-theme') || 'light'; }
-  catch(e){ document.documentElement.dataset.theme = 'light'; }
-</script>
-<link rel="stylesheet" href="offers.css">
-</head>
-<body>
-
-<svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <symbol id="qmark" viewBox="0 0 100 100">
-    <circle cx="50" cy="50" r="38" fill="none" stroke="var(--ring)" stroke-width="15"/>
-    <path d="M52 52 L96 70 L82 90 L62 80 L44 94 Z" fill="var(--teal)"/>
-  </symbol>
-</svg>
-
-<div class="app">
-  <aside>
-    <a class="brand" href="index.html" aria-label="Q-Turn home"><svg><use href="#qmark"/></svg><span>Q-Turn</span></a>
-    <ul class="menu">
-      <li><a href="dashboard.html"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="5" rx="2"/><rect x="13" y="10" width="8" height="11" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/></svg>Dashboard</a></li>
-      <li><a href="dashboard.html#queues"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><circle cx="17" cy="9" r="2.8"/><path d="M2 20c0-3.6 3.1-6 7-6s7 2.4 7 6z"/></svg>Queues</a></li>
-      <li><a href="offers.html" aria-current="page"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 5h18v14H3zm2 2.5 7 5 7-5V7H5z"/></svg>Offers</a></li>
-      <li><a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg>Settings</a></li>
-      <li><a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 4H5v16h4M16 8l4 4-4 4M20 12H9"/></svg>Log out</a></li>
-    </ul>
-    <div class="help">Need help?<br><a href="#">Check the FAQ</a></div>
-  </aside>
-
-  <div class="content">
-    <span class="blob a"></span><span class="blob b"></span>
-
-    <div class="top">
-      <div>
-        <h1>YOUR TURN <em>IS HERE.</em></h1>
-        <p>Confirm your slot before the timer runs out. If you decline, the next person in line gets called.</p>
-      </div>
-      <div class="tools">
-        <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to dark mode">
-          <span class="sun" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></span>
-          <span class="moon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg></span>
-        </button>
-        <a class="btn" href="index.html#join">Join a Queue <span aria-hidden="true">→</span></a>
-      </div>
+  <div class="app">
+    <aside>
+      <a class="brand" href="index.html" aria-label="Q-Turn home"><span>Q-Turn</span></a>
+      <nav class="menu" aria-label="Main navigation">
+        <a href="dashboard.html">Dashboard</a><a href="dashboard.html#queues">Queues</a><a href="offers.html" aria-current="page">Offers</a><a href="settings.html">Settings</a><a href="index.html" id="logout-link">Log out</a>
+      </nav>
+      <div class="help">Need help?<br><a href="index.html#faq">Check the FAQ</a></div>
+    </aside>
+    <div class="content">
+      <div class="top"><div><h1>YOUR TURN <em>IS HERE.</em></h1><p>Confirm your slot before the timer runs out. If you decline, the next person in line gets called.</p></div><a class="btn" href="index.html">Home</a></div>
+      <main>
+        <section class="offer-card" id="offer" data-state="loading" aria-labelledby="offer-title">
+          <span class="badge" id="badge">Loading</span><div class="icon" aria-hidden="true">✓</div>
+          <h2 id="offer-title">Checking your offer…</h2><p class="sub" id="offer-sub"></p>
+          <dl class="details" id="details" hidden><div><dt>Token</dt><dd id="d-token">–</dd></div><div><dt>Date</dt><dd id="d-date">–</dd></div><div><dt>Duration</dt><dd id="d-duration">–</dd></div></dl>
+          <div class="actions" id="actions" hidden><button class="btn primary" id="approve" type="button">Approve appointment</button><button class="btn outline" id="decline" type="button">Decline appointment</button></div>
+          <p class="note" id="note" hidden><span>Respond before the offer expires: <strong id="countdown">--:--</strong></span></p><p class="error" id="error" role="alert" hidden></p>
+        </section>
+      </main>
     </div>
-
-    <main>
-      <section class="offer-card" id="offer" data-state="loading" aria-labelledby="offer-title">
-        <span class="badge" id="badge">Loading</span>
-
-        <div class="icon" id="icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
-        </div>
-
-        <h2 id="offer-title">Checking your offer…</h2>
-        <p class="sub" id="offer-sub" aria-live="polite"></p>
-
-        <dl class="details" id="details" hidden>
-          <div><dt>Token</dt><dd id="d-token">–</dd></div>
-          <div><dt>Date</dt><dd id="d-date">–</dd></div>
-          <div><dt>Duration</dt><dd id="d-duration">–</dd></div>
-        </dl>
-
-        <div class="actions" id="actions" hidden>
-          <button class="btn primary" id="approve" type="button">Approve appointment</button>
-          <button class="btn outline" id="decline" type="button">Decline appointment</button>
-        </div>
-
-        <p class="note" id="note" hidden>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
-          <span>Respond before the offer expires: <strong id="countdown">--:--</strong></span>
-        </p>
-
-        <p class="error" id="error" role="alert" hidden></p>
-      </section>
-    </main>
-
-    <section class="features" aria-label="Highlights">
-      <div class="feat">
-        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg>
-        <span>Confirm in<br>One Tap</span>
-      </div>
-      <div class="feat">
-        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><circle cx="17" cy="9" r="2.8"/><path d="M2 20c0-3.6 3.1-6 7-6s7 2.4 7 6z"/><path d="M16 14.2c3.2.1 6 1.9 6 5.3h-4.5c0-2-.5-3.9-1.5-5.3z"/></svg>
-        <span>Declining Helps<br>the Next Person</span>
-      </div>
-      <div class="feat">
-        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 5v5.4l3.6 2.1-1 1.7L11 13V7z"/></svg>
-        <span>Offers Expire<br>Automatically</span>
-      </div>
-    </section>
   </div>
-</div>
-
-<script src="offers.js"></script>
 </body>
 </html>

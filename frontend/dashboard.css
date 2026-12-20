@@ -111,3 +111,9 @@ td.num,th.num{text-align:right}
   .stats{grid-template-columns:repeat(2,1fr)}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.join-card { max-width:620px; margin-top:34px; padding:32px; }
+.join-card label { display:block; color:var(--muted); font-size:13px; font-weight:600; }
+.join-card input { display:block; width:100%; margin:8px 0 18px; padding:13px; border:1px solid var(--divider); border-radius:4px; background:var(--card); color:var(--ink); }
+.queue-preview { margin-top:28px; padding-top:22px; border-top:1px solid var(--divider); }
+.queue-preview h2 { margin:0 0 8px; }.queue-preview p { color:var(--muted); }
+.error { min-height:20px; color:#a34d35; font-size:13px; }
