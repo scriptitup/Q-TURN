@@ -156,7 +156,14 @@ export async function getQueue(request, env, queueId) {
      WHERE q.id = ?`
   ).bind(queueId).first();
   if (!queue) return errorJson(404, "not_found", "Queue not found.");
-  return json({ ok: true, queue });
+  const counts = await env.DB.prepare(
+    `SELECT
+       COUNT(*) AS total_count,
+       SUM(CASE WHEN status = 'waiting' THEN 1 ELSE 0 END) AS waiting_count,
+       SUM(CASE WHEN status IN ('waiting', 'offered') THEN 1 ELSE 0 END) AS active_count
+     FROM queue_entries WHERE queue_id = ?`
+  ).bind(queueId).first();
+  return json({ ok: true, queue: { ...queue, ...counts } });
 }
 
 export async function joinQueue(request, env, queueId) {
@@ -212,6 +219,13 @@ export async function getMyQueueStatus(request, env, queueId) {
   ).bind(queueId).first();
   if (!queue) return errorJson(404, "not_found", "Queue not found.");
 
+  const counts = await env.DB.prepare(
+    `SELECT COUNT(*) AS total_count,
+            SUM(CASE WHEN status = 'waiting' THEN 1 ELSE 0 END) AS waiting_count,
+            SUM(CASE WHEN status IN ('waiting', 'offered') THEN 1 ELSE 0 END) AS active_count
+     FROM queue_entries WHERE queue_id = ?`
+  ).bind(queueId).first();
+
   const entry = await env.DB.prepare(
     `SELECT id, queue_id, queue_number, status, joined_at, updated_at
      FROM queue_entries WHERE queue_id = ? AND user_id = ?`
@@ -224,7 +238,7 @@ export async function getMyQueueStatus(request, env, queueId) {
      FROM offers WHERE queue_entry_id = ? ORDER BY created_at DESC LIMIT 1`
   ).bind(entry.id).first();
 
-  return json({ ok: true, queue, entry, offer: offer || null });
+  return json({ ok: true, queue: { ...queue, ...counts }, entry, offer: offer || null });
 }
 
 export async function cancelMyEntry(request, env, queueId) {
@@ -292,29 +306,12 @@ async function offerNextInQueue(env, queueId) {
   const queue = await env.DB.prepare("SELECT * FROM queues WHERE id = ?").bind(queueId).first();
   if (!queue) return { error: errorJson(404, 'not_found', 'Queue not found.') };
   if (queue.status !== 'open') return { error: errorJson(409, 'queue_not_open', 'Queue is not open.') };
-
-  // Do not create a new offer if there is already a pending unexpired offer for this queue.
-  const pending = await env.DB.prepare(
-    `SELECT o.id, o.queue_entry_id, o.expires_at, e.queue_number, e.user_id
-     FROM offers o JOIN queue_entries e ON e.id = o.queue_entry_id
-     WHERE e.queue_id = ? AND o.status = 'pending'
-     ORDER BY o.created_at DESC LIMIT 1`
-  ).bind(queueId).first();
-  if (pending) {
-    const exp = Date.parse(pending.expires_at);
-    if (!Number.isNaN(exp) && exp > Date.now()) {
-      return { error: errorJson(409, 'offer_already_pending', 'A pending offer already exists for this queue.', { offer: pending }) };
-    }
-    // Expire stale pending offer first.
-    const stale = await getOfferWithEntry(env, pending.id);
-    if (stale) await expireOfferIfNeeded(env, stale);
-  }
-
   const ts = nowIso();
-  // Atomically claim next waiting entry.
+  // MVP: calling next immediately books the next waiting person. There is no
+  // approval step yet; the student sees the live queue status instead.
   const claimed = await env.DB.prepare(
     `UPDATE queue_entries
-     SET status='offered', updated_at=?
+     SET status='booked', updated_at=?
      WHERE id = (
        SELECT id FROM queue_entries
        WHERE queue_id=? AND status='waiting'
@@ -324,35 +321,18 @@ async function offerNextInQueue(env, queueId) {
   ).bind(ts, queueId).first();
 
   if (!claimed) {
-    return { ok: true, queue_id: queueId, offered: null, message: 'No waiting entries.' };
+    return { ok: true, queue_id: queueId, entry: null, message: 'No waiting entries.' };
   }
-
-  const offerId = id();
-  const expiresAt = addMinutes(ts, queue.slot_minutes || 10);
-  try {
-    await env.DB.prepare(
-      `INSERT INTO offers (id, queue_entry_id, status, expires_at, responded_at, created_at)
-       VALUES (?, ?, 'pending', ?, NULL, ?)`
-    ).bind(offerId, claimed.id, expiresAt, ts).run();
-  } catch (err) {
-    const msg = err instanceof Error ? err.message : String(err);
-    if (msg.includes("UNIQUE")) {
-      // Another request created a pending offer for this entry/queue. Surface existing pending offer.
-      const existing = await env.DB.prepare(
-        `SELECT o.id, o.queue_entry_id, o.status, o.expires_at, o.responded_at, o.created_at
-         FROM offers o JOIN queue_entries e ON e.id=o.queue_entry_id
-         WHERE e.queue_id=? AND o.status='pending' ORDER BY o.created_at DESC LIMIT 1`
-      ).bind(queueId).first();
-      return { error: errorJson(409, "offer_already_pending", "A pending offer already exists for this queue.", { offer: existing || null }) };
-    }
-    throw err;
-  }
-
+  const appointment = { id: id(), queue_entry_id: claimed.id, starts_at: ts, ends_at: addMinutes(ts, queue.slot_minutes || 10), status: 'booked', created_at: ts };
+  await env.DB.prepare(
+    `INSERT INTO appointments (id, queue_entry_id, starts_at, ends_at, status, created_at)
+     VALUES (?, ?, ?, ?, 'booked', ?)`
+  ).bind(appointment.id, appointment.queue_entry_id, appointment.starts_at, appointment.ends_at, appointment.created_at).run();
   return {
     ok: true,
     queue_id: queueId,
     entry: claimed,
-    offer: { id: offerId, queue_entry_id: claimed.id, status: 'pending', expires_at: expiresAt, responded_at: null, created_at: ts },
+    appointment,
   };
 }
 
@@ -366,7 +346,7 @@ export async function offerNext(request, env, queueId) {
 
   const result = await offerNextInQueue(env, queueId);
   if (result.error) return result.error;
-  return json(result, result.offered === null && result.entry === undefined ? 200 : 201);
+  return json(result, result.entry === null ? 200 : 201);
 }
 
 export async function approveOffer(request, env, offerId) {

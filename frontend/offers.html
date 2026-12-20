@@ -11,19 +11,18 @@
     <aside>
       <a class="brand" href="index.html" aria-label="Q-Turn home"><span>Q-Turn</span></a>
       <nav class="menu" aria-label="Main navigation">
-        <a href="dashboard.html">Dashboard</a><a href="dashboard.html#queues">Queues</a><a href="offers.html" aria-current="page">Offers</a><a href="settings.html">Settings</a><a href="index.html" id="logout-link" data-logout>Log out</a>
+        <a href="dashboard.html">Dashboard</a><a href="dashboard.html#queues">Queues</a><a href="offers.html" aria-current="page">Queue status</a><a href="settings.html">Settings</a><a href="index.html" id="logout-link" data-logout>Log out</a>
       </nav>
       <div class="help">Need help?<br><a href="index.html#faq">Check the FAQ</a></div>
     </aside>
     <div class="content">
-      <div class="top"><div><h1>YOUR TURN <em>IS HERE.</em></h1><p>Confirm your slot before the timer runs out. If you decline, the next person in line gets called.</p></div><a class="btn" href="index.html">Home</a></div>
+      <div class="top"><div><h1>QUEUE <em>STATUS.</em></h1><p>Track your place in line. The host will call the next person when it is their turn.</p></div><a class="btn" href="join.html">Join another queue</a></div>
       <main>
         <section class="offer-card" id="offer" data-state="loading" aria-labelledby="offer-title">
           <span class="badge" id="badge">Loading</span><div class="icon" aria-hidden="true">✓</div>
-          <h2 id="offer-title">Checking your offer…</h2><p class="sub" id="offer-sub"></p>
+          <h2 id="offer-title">Checking your queue…</h2><p class="sub" id="offer-sub"></p>
           <dl class="details" id="details" hidden><div><dt>Token</dt><dd id="d-token">–</dd></div><div><dt>Date</dt><dd id="d-date">–</dd></div><div><dt>Duration</dt><dd id="d-duration">–</dd></div></dl>
-          <div class="actions" id="actions" hidden><button class="btn primary" id="approve" type="button">Approve appointment</button><button class="btn outline" id="decline" type="button">Decline appointment</button></div>
-          <p class="note" id="note" hidden><span>Respond before the offer expires: <strong id="countdown">--:--</strong></span></p><p class="error" id="error" role="alert" hidden></p>
+          <p class="note" id="note" hidden>There is no approval step in this MVP. The host advances the queue directly.</p><p class="error" id="error" role="alert" hidden></p>
         </section>
       </main>
     </div>
