@@ -53,7 +53,7 @@ function render(key){
     '<tr><td>' + esc(q.name) + '</td><td class="num">' + q.wait + '</td>' +
     '<td><span class="pill ' + (q.status === "paused" ? "paused" : "") + '">' +
     (q.status === "paused" ? "Paused" : "Active") + '</span></td>' +
-    '<td class="num"><button class="btn ghost" type="button" data-q="' + esc(q.name) + '">View</button></td></tr>'
+    '<td class="num"><a class="btn ghost" href="offers.html" aria-label="View ' + esc(q.name) + ' offer">View</a></td></tr>'
   ).join("");
 }
 
@@ -76,11 +76,6 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!name || !name.trim()) return;
     QUEUES.push({name:name.trim(), wait:0, status:"active"});
     render($("range").value);
-  });
-
-  $("rows").addEventListener("click", e => {
-    const b = e.target.closest("button[data-q]");
-    if (b) alert("Open queue: " + b.dataset.q + " (connect to queue detail page)");
   });
 
   render("today");

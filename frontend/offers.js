@@ -137,6 +137,10 @@
 
   // ---- Theme toggle -------------------------------------------------------
   const toggle = $('theme-toggle');
+  try {
+    const saved = localStorage.getItem('qturn-theme');
+    if (saved === 'light' || saved === 'dark') document.documentElement.dataset.theme = saved;
+  } catch (e) {}
   function syncToggle() {
     const dark = document.documentElement.dataset.theme === 'dark';
     toggle.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
