@@ -1,6 +1,11 @@
 (() => {
   const $ = id => document.getElementById(id);
   const api = (window.QTURN_CONFIG?.apiBaseUrl || "https://q-turn.roshanmallick2025.workers.dev").replace(/\/$/, "");
+  const themeKey = "qturn-theme";
+  function applyTheme(theme) {
+    document.documentElement.setAttribute("data-theme", theme);
+    document.querySelectorAll(".theme button").forEach(button => button.setAttribute("aria-pressed", String(button.dataset.theme === theme)));
+  }
   function card(queue) {
     const article = document.createElement("article");
     article.className = "qcard";
@@ -41,5 +46,14 @@
       $("msg").textContent = `${data.queues?.length || 0} open queue${data.queues?.length === 1 ? "" : "s"}`;
     } catch (error) { $("msg").textContent = error.message || "Unable to load available queues."; }
   }
-  document.addEventListener("DOMContentLoaded", () => { $("sub").textContent = "Create a queue or join an open service."; $("create-queue").addEventListener("click", createQueue); load(); });
+  document.addEventListener("DOMContentLoaded", () => {
+    $("sub").textContent = "Create a queue or join an open service.";
+    applyTheme(localStorage.getItem(themeKey) || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
+    document.querySelector(".theme")?.addEventListener("click", event => {
+      const button = event.target.closest("button[data-theme]");
+      if (!button) return;
+      localStorage.setItem(themeKey, button.dataset.theme); applyTheme(button.dataset.theme);
+    });
+    $("create-queue").addEventListener("click", createQueue); load();
+  });
 })();
