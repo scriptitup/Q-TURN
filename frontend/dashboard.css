@@ -62,16 +62,16 @@ aside{
 .top{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap}
 .top h1{font-size:1.7rem;font-weight:800;letter-spacing:-.01em}
 .top p{margin-top:4px;color:var(--muted);font-size:.9rem}
-.tools{display:flex;align-items:center;gap:10px}
-.range{background:var(--card);color:var(--ink);border:1px solid var(--divider);border-radius:999px;padding:9px 16px;font:inherit;font-size:.82rem;cursor:pointer}
+.tools{display:flex;align-items:center;gap:12px}
+.range{width:148px;height:48px;background:var(--card);color:var(--ink);border:1px solid var(--divider);border-radius:999px;padding:0 24px;font:inherit;font-size:.9rem;cursor:pointer}
 
 /* theme toggle */
 .theme{display:inline-flex;background:var(--card);border:1px solid var(--divider);border-radius:999px;padding:3px;gap:2px}
 .theme button{
-  width:32px;height:30px;border:0;border-radius:999px;background:transparent;color:var(--muted);
+  width:40px;height:40px;border:0;border-radius:999px;background:transparent;color:var(--muted);
   display:grid;place-items:center;cursor:pointer;transition:background .15s,color .15s;
 }
-.theme button svg{width:16px;height:16px}
+.theme button svg{width:18px;height:18px}
 .theme button:hover{color:var(--ink)}
 .theme button[aria-pressed="true"]{background:var(--teal);color:#fff}
 

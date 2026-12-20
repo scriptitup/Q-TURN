@@ -47,8 +47,8 @@ nav{display:flex;gap:clamp(18px,3vw,36px);margin-left:auto;margin-right:clamp(8p
 nav a{color:var(--ink);text-decoration:none;font-size:.78rem}
 nav a:hover{color:var(--teal-soft)}
 .theme{display:inline-flex;background:var(--card);border:1px solid var(--divider);border-radius:999px;padding:3px;gap:2px}
-.theme button{width:30px;height:28px;border:0;border-radius:999px;background:transparent;color:var(--muted);display:grid;place-items:center;cursor:pointer;transition:background .15s,color .15s}
-.theme button svg{width:15px;height:15px}
+.theme button{width:40px;height:40px;border:0;border-radius:999px;background:transparent;color:var(--muted);display:grid;place-items:center;cursor:pointer;transition:background .15s,color .15s}
+.theme button svg{width:18px;height:18px}
 .theme button:hover{color:var(--ink)}
 .theme button[aria-pressed="true"]{background:var(--teal);color:#fff}
 .btn{display:inline-flex;align-items:center;gap:8px;background:var(--teal);color:var(--btn-text);text-decoration:none;padding:10px 20px;border-radius:999px;font-weight:600;font-size:.8rem;transition:background .15s}
