@@ -12,7 +12,7 @@ function setStatus(text, kind = "") { const el = document.getElementById("dashbo
 function queueId() { return localStorage.getItem("qturn-admin-queue-id"); }
 function saveQueue(id) { localStorage.setItem("qturn-admin-queue-id", id); }
 function syncNavigation() {
-  const active = location.hash === "#queues" ? "queues" : "dashboard";
+  const active = "dashboard";
   document.querySelectorAll(".menu a[data-nav]").forEach((link) => {
     if (link.dataset.nav === active) link.setAttribute("aria-current", "page");
     else link.removeAttribute("aria-current");
